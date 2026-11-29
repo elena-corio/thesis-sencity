@@ -65,6 +65,8 @@ test.describe('the app test', () => {
     await page.goto('/profile')
     await page.getByRole('button', { name: 'Save your profile' }).click()
     await expect(page).toHaveURL(/\/app-test\?from=profile$/)
+    // One count through the whole onboarding: 6 profile steps, 4 about new places, then the intro and 3 photos.
+    await expect(page.getByTestId('app-test-step')).toHaveText('Step 11 of 14')
     const intro = page.getByTestId('app-test-consent')
     await expect(intro.getByRole('heading')).toHaveText('Next: rate 3 places')
     await expect(intro).toContainText('about 10 minutes')
@@ -93,12 +95,14 @@ test.describe('the app test', () => {
 
   test('Start from the profile flow: each answer saved in the fixed order, the estimate first', async ({ page }) => {
     const mock = await mockAppTest(page)
+    await mockSurvey(page)
     await withSavedProfile(page, PROFILE)
     await page.goto('/app-test?from=profile')
     await page.getByTestId('app-test-box').check()
     await expect(page.getByTestId('app-test-saving')).toContainText('will be saved')
     await page.getByTestId('app-test-start').click()
     await expect(page.getByTestId('app-test-place')).toHaveText('Place 1 of 3')
+    await expect(page.getByTestId('app-test-step')).toHaveText('Step 12 of 14') // the bar goes on, not from 1
     expect(mock.posts).toEqual([{ what: 'start', body: { consent: true, entry: 'profile', skipped_first: false } }])
 
     // Photo 1: the estimate, then B1 in the survey's words, then the reasons question.
@@ -128,8 +132,13 @@ test.describe('the app test', () => {
     await expect(page.getByTestId('app-test-reasons')).toHaveCount(0)
     await page.getByTestId('app-test-next').click()
 
-    await expect(page.getByTestId('app-test-count')).toHaveText('You rated 2 places.')
-    await expect(page.getByTestId('app-test-end')).toContainText('Your answers are saved.')
+    // After the photos, the profile, with thanks and how close the app was (only photo 1 had both: 2 vs 4).
+    await expect(page).toHaveURL(/\/profile\?tested=1$/)
+    await expect(page.getByTestId('app-test-thanks')).toHaveText('Thank you: you rated 2 places, and your answers are saved.')
+    await expect(page.getByTestId('app-test-accuracy-n')).toHaveText('1')
+    await expect(page.getByTestId('app-test-accuracy-gap')).toHaveText('2.0')
+    await expect(page.getByTestId('app-test-accuracy-within')).toHaveText('0%')
+    await expect(page.getByTestId('app-test-accuracy')).toContainText('A prediction, not a reason.')
     await page.screenshot({ path: 'e2e/screens/app-test-4-end.png', fullPage: true })
     const answers = mock.posts.filter((p) => p.what === 'answer').map((p) => p.body)
     expect(answers.map((a) => [a.order, a.photo_id, a.rating, a.reasons_right])).toEqual([
@@ -143,6 +152,7 @@ test.describe('the app test', () => {
 
   test('someone who stopped halfway goes on at the next unrated photo; once done the entry is gone', async ({ page }) => {
     const mock = await mockAppTest(page, { session: { finished: false, answered: [PHOTOS[0].id], rated: 1 } })
+    await mockSurvey(page)
     await withSavedProfile(page, PROFILE)
     await page.goto('/area')
     await page.getByRole('button', { name: 'Your account' }).click()
@@ -153,7 +163,8 @@ test.describe('the app test', () => {
     await page.getByTestId('app-test-next').click()
     await choose(page, 3)
     await page.getByTestId('app-test-next').click()
-    await expect(page.getByTestId('app-test-end')).toBeVisible()
+    await expect(page).toHaveURL(/\/profile\?tested=1$/)
+    await expect(page.getByTestId('app-test-thanks')).toBeVisible()
     expect(mock.posts.filter((p) => p.what === 'answer').map((p) => p.body.order)).toEqual([2, 3]) // photo 1 kept, not resent
     expect(mock.posts.some((p) => p.what === 'start')).toBe(false)
     mock.session = { finished: true, answered: PHOTOS.map((p) => p.id), rated: 3 }

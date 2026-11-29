@@ -2,6 +2,14 @@
 
 One entry per decision, newest at the top. **(proposed)** marks a choice Claude made where the brief leaves it open; it stands until Elena confirms or changes it. **(accepted)** means Elena confirmed it.
 
+## 2026-11-29 – One onboarding sequence, the profile after the photos; Try again for every thermal failure (accepted; details proposed)
+**Decision (Elena).** The onboarding's parts run as one sequence, without the count and bar starting again, and the profile is not shown before the photos: it comes after them, with how accurate the app's estimates were. When thermal comfort fails there is always a Try again.
+**Proposed (Claude).**
+- *One bar:* "Step n of N" through the profile questions, the questions about new places ("· optional") and, for a new profile while the test is open and not started, the test's intro and photos (6 + 4 + 1 + 8 = 19 with the current layout). Editing a saved profile counts only the questions. The test's heading still says "Place n of 8".
+- *No profile in between:* while the profile is saved on the way to the test, the page says "Saving your profile…" instead of drawing the profile.
+- *After the last photo:* straight to the profile (`/profile?tested=1`), with "Thank you: you rated n places, and your answers are saved." and three figures, as in "How close SenCity is to you": the places with both an estimate and a rating, the points off on average, the share within 1 point; with "A prediction, not a reason." From the server (`session.accuracy`, computed from the saved answers), so it stays after a reload; worked out in the browser if the server's is missing. The same for the test opened later from "Rate 8 places". The end screen stays only for a finished test opened again. Shown to the person only; the export is unchanged.
+- *Try again:* a thermal failure while the photos are still being rated now says so on the loading card, with Try again (only thermal is asked again); after a failed season or time, Try again asks for that season and time again (area and route), where before the message said "Try again" with no button.
+
 ## 2026-11-29 – Less memory per area: smaller pack tiles, one read at a time (proposed)
 **Context.** After the pack was deployed, Render reported "web service sencity exceeded memory limit" and answered 502: the Starter server has 512 MB, and each area parsed whole 2 × 3 km tiles (about 110 MB on top of the app's 85 MB), with Python keeping that memory afterwards.
 **Proposed (Claude).**

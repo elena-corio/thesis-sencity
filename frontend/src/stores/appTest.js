@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { finishAppTest, getAppTest, rateSenses, saveAppTestAnswer, startAppTest } from '../lib/api.js'
-import { SKIPPED_KEY, answerOf, estimateOf, nextIndex } from '../lib/appTest.js'
+import { SKIPPED_KEY, accuracyOf, answerOf, estimateOf, nextIndex } from '../lib/appTest.js'
 import * as personalRatings from '../lib/personalRatings.js'
 import { requestProfile } from '../lib/profile.js'
 
@@ -38,11 +38,15 @@ export const useAppTestStore = defineStore('appTest', () => {
   const finished = ref(false)
   /** The places rated, from the server once saved, else counted here. */
   const ratedOnServer = ref(null)
+  /** How close the app's estimates were to your ratings, from the server once saved ({ n, gap, within1 }). */
+  const accuracyOnServer = ref(null)
 
   const photo = computed(() => photos.value[index.value] ?? null)
   const atEnd = computed(() => photos.value.length > 0 && index.value >= photos.value.length)
   const rated = computed(() => ratedOnServer.value ?? Object.values(answers.value).filter((a) => a.rating != null).length)
   const saving = computed(() => consent.value === 'yes')
+  const accuracy = computed(() => accuracyOnServer.value ?? accuracyOf(photos.value.map((p) => ({
+    estimate: estimates.value[p.id]?.estimate?.comfort ?? null, rating: answers.value[p.id]?.rating ?? null }))))
   /** The entry point shows: the test is open and not finished (an unfinished one goes on where it stopped). */
   const available = computed(() => status.value === 'ready' && !finished.value)
   const started = computed(() => consent.value === 'yes')
@@ -58,7 +62,23 @@ export const useAppTestStore = defineStore('appTest', () => {
   /** Right after a new profile is saved: the intro, if the test is open and not started yet (Elena, 2026-11-28). */
   async function offerAfterProfile(router) {
     await ensureLoaded()
-    if (available.value && !started.value) router.push({ path: '/app-test', query: { from: 'profile' } })
+    if (available.value && !started.value) await router.push({ path: '/app-test', query: { from: 'profile' } })
+  }
+
+  /** True between the profile's save and the test's intro, so the profile page is not shown in between: the profile
+   *  comes after the photos (Elena, 2026-11-29). */
+  const handover = ref(false)
+  /** The onboarding's one save; a new profile then goes on to the test. finish: the profile store's save. */
+  async function saveProfileThenTest(finish, router, isNew) {
+    // Not waited for here: the onboarding loads the test when it opens, and the save must not wait on it.
+    handover.value = isNew && available.value && !started.value
+    try {
+      const ok = await finish()
+      if (ok && isNew) await offerAfterProfile(router)
+      return ok
+    } finally {
+      handover.value = false
+    }
   }
 
   /** "Skip for now": nothing is sent; this browser remembers it, for skipped_first if the person starts later. */
@@ -79,6 +99,7 @@ export const useAppTestStore = defineStore('appTest', () => {
         consent.value = 'yes'
         finished.value = data.session.finished
         ratedOnServer.value = data.session.rated
+        accuracyOnServer.value = data.session.accuracy ?? null
         index.value = data.session.finished ? photos.value.length : nextIndex(photos.value, data.session.answered)
       }
       status.value = 'ready'
@@ -175,11 +196,12 @@ export const useAppTestStore = defineStore('appTest', () => {
     try {
       const { session } = await finishAppTest()
       ratedOnServer.value = session?.rated ?? null
+      accuracyOnServer.value = session?.accuracy ?? null
     } catch {
       // the answers are saved one by one already; only the end time is missing
     }
   }
 
   return { status, error, photos, infoSheetUrl, freeTextMax, consent, index, estimates, answers, saveError, finished,
-    photo, atEnd, rated, saving, available, started, load, ensureLoaded, offerAfterProfile, skip, choose, estimate, shown, submit }
+    photo, atEnd, rated, accuracy, saving, available, started, load, ensureLoaded, offerAfterProfile, handover, saveProfileThenTest, skip, choose, estimate, shown, submit }
 })

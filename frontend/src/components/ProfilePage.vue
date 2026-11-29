@@ -4,6 +4,7 @@
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useProfileStore } from '../stores/profile.js'
+import { useAppTestStore } from '../stores/appTest.js'
 import ConsentScreen from './ConsentScreen.vue'
 import DeleteProfileDialog from './DeleteProfileDialog.vue'
 import ProfileEmpty from './ProfileEmpty.vue'
@@ -14,6 +15,7 @@ import FirstHint from './FirstHint.vue'
 
 defineProps({ phone: Boolean })
 const store = useProfileStore()
+const appTest = useAppTestStore()
 const router = useRouter()
 const route = useRoute()
 const dev = import.meta.env.DEV
@@ -112,6 +114,8 @@ async function loadTest() {
     <ConsentScreen v-if="store.askingConsent && store.survey" :phone="phone" @agree="onAgree" @decline="onDecline" />
     <PrepareOnboarding v-else-if="store.draft && store.inPrepare && store.survey?.prepare" :phone="phone" />
     <ProfileOnboarding v-else-if="store.draft && store.survey" :phone="phone" />
+    <!-- Saved, on the way to the test's photos: the profile comes after them, not in between. -->
+    <p v-else-if="appTest.handover" class="state" role="status">Saving your profile…</p>
     <template v-else>
       <FirstHint v-if="store.survey && store.profile" id="profile" :phone="phone" class="first-hint" />
       <div v-if="store.surveyStatus === 'error'" class="state" role="alert">

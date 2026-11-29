@@ -87,6 +87,8 @@ const profileStore = useProfileStore()
     </ul>
 
     <p v-if="area.load === 'error'" class="note error">{{ area.loadError }}</p>
+    <!-- Thermal failed while the photos are still being rated: say so here, with its own Try again. -->
+    <p v-else-if="area.thermal === 'error'" class="note error" role="status">{{ area.thermalError }}</p>
     <p v-else-if="senses.areaRating" class="note">
       Streets light up as they are rated; you can keep exploring. <span v-if="SHOW_COST" data-testid="senses-cost">{{ moneyLine(senses.runs.area) }} so far.</span>
       <strong class="general">{{ predictionLabel(profileStore.personal) }}</strong>
@@ -103,6 +105,8 @@ const profileStore = useProfileStore()
 
     <div class="buttons">
       <button v-if="area.load === 'error'" type="button" class="btn btn-primary" @click="area.retryLoad()">Try again</button>
+      <button v-else-if="area.thermal === 'error'" type="button" class="btn btn-primary" data-testid="thermal-retry"
+              @click="area.retryThermal()">Try again</button>
       <button ref="cancelBtn" type="button" class="btn" @click="cancel">Cancel</button>
     </div>
     <slot />

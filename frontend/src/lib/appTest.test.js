@@ -1,6 +1,6 @@
 // The app test's pure parts (D197): the survey's B1 wording, the estimate as shown, the answer as saved.
 import { describe, expect, it } from 'vitest'
-import { answerOf, B1, estimateOf, nextIndex, SCENARIO } from './appTest.js'
+import { accuracyOf, answerOf, B1, estimateOf, nextIndex, SCENARIO } from './appTest.js'
 
 const photo = { id: 'sv:AAAAAAAAAAAA', order: 2 }
 const result = { comfort: 3, bothers: [{ code: 'crowds' }], feels_good: [{ code: 'seats' }], model: 'm', personal: true }
@@ -41,5 +41,14 @@ describe('app test', () => {
     expect(nextIndex(photos, [])).toBe(0)
     expect(nextIndex(photos, ['a', 'c'])).toBe(1)
     expect(nextIndex(photos, ['a', 'b', 'c'])).toBe(3)
+  })
+})
+
+describe('accuracyOf', () => {
+  it('counts only photos with an estimate and a rating', () => {
+    const pairs = [{ estimate: 4, rating: 4 }, { estimate: 4, rating: 2 }, { estimate: 2, rating: 3 },
+      { estimate: 1, rating: null }, { estimate: null, rating: 5 }]
+    expect(accuracyOf(pairs)).toEqual({ n: 3, gap: 1, within1: 0.67 })
+    expect(accuracyOf([])).toEqual({ n: 0, gap: null, within1: null })
   })
 })

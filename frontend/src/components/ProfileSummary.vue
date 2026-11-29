@@ -5,7 +5,7 @@ import { AUTH_ON } from '../lib/auth.js'
 // import, delete. The radar (ProfileRadar) under the title; under the overall comfort, the temperature that feels
 // comfortable (ThermalComfortBar, from the Weather step). "Places that may suit you" comes later.
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import config from '../config.js'
 import { GRIDS, gridRows } from '../lib/profile.js'
 import { senseName } from '../lib/senses.js'
@@ -28,6 +28,12 @@ const store = useProfileStore()
 const router = useRouter()
 const appTest = useAppTestStore()
 onMounted(() => appTest.ensureLoaded())
+// Straight after the test's last photo (Elena, 2026-11-29): the profile comes after the photos, with how close the
+// app's estimates were to your own ratings.
+const route = useRoute()
+const thanked = computed(() => route.query.tested === '1' && appTest.finished)
+const acc = computed(() => appTest.accuracy)
+const placeWord = (n) => (n === 1 ? 'place' : 'places')
 const appTestLine = computed(() => (appTest.started
   ? `${appTest.index} of ${appTest.photos.length} done: go on where you stopped.`
   : "About 10 minutes: the app's estimate for you, then your own rating. Optional, for a master's thesis."))
@@ -84,6 +90,21 @@ function a11Key(e) {
       <h2 id="profile-title" tabindex="-1">This is how you sense the city</h2>
       <p class="sub">From your answers, on a scale from 1 to 5 · saved on {{ saved }} · <HowLink section="data" /></p>
       <ProfileRadar :survey="survey" :answers="p.answers" />
+      <section v-if="appTest.finished && (thanked || acc.n)" class="test-accuracy" data-testid="app-test-accuracy"
+               aria-labelledby="test-accuracy-title">
+        <p v-if="thanked" class="thanks" role="status" data-testid="app-test-thanks">
+          Thank you: you rated {{ appTest.rated }} {{ placeWord(appTest.rated) }}{{ appTest.saving ? ', and your answers are saved' : '' }}.</p>
+        <h3 id="test-accuracy-title">How close the app's estimates were to your ratings</h3>
+        <template v-if="acc.n">
+          <div class="tiles">
+            <p class="tile"><strong data-testid="app-test-accuracy-n">{{ acc.n }}</strong><span>{{ placeWord(acc.n) }}</span></p>
+            <p class="tile"><strong data-testid="app-test-accuracy-gap">{{ acc.gap.toFixed(1) }}</strong><span>points off on average</span></p>
+            <p class="tile"><strong data-testid="app-test-accuracy-within">{{ Math.round(acc.within1 * 100) }}%</strong><span>within 1 point</span></p>
+          </div>
+          <p class="muted small">From the places you rated in the test that had the app's estimate. A prediction, not a reason.</p>
+        </template>
+        <p v-else class="muted small">No place had both the app's estimate and your rating.</p>
+      </section>
       <HowClose />
 
       <details class="answers" data-testid="answers">
@@ -203,6 +224,14 @@ h2 { font-size: var(--fs-xl); font-weight: var(--fw-semibold); line-height: 1.2;
 h3 { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text-2); }
 .group { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-3); border-top: var(--hairline) solid var(--line); }
 .group-head { display: flex; align-items: baseline; gap: var(--space-3); justify-content: space-between; }
+.test-accuracy { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-3); border-top: var(--hairline) solid var(--line); }
+.test-accuracy h3 { color: var(--text); }
+.thanks { font-weight: var(--fw-semibold); }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+.tile { display: flex; flex-direction: column; gap: var(--space-1); }
+.tile strong { font-size: var(--fs-xl); font-weight: var(--fw-semibold); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile span { font-size: var(--fs-xs); color: var(--text-2); }
+.test-accuracy .small { font-size: var(--fs-xs); }
 .app-test { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding-top: var(--space-3); border-top: var(--hairline) solid var(--line); }
 .edit { border: 0; background: none; padding: var(--space-2); min-height: var(--touch); color: var(--text-2); text-decoration: underline; flex: none; }
 .overall, .thermal { padding-bottom: var(--space-3); border-bottom: var(--hairline) solid var(--line); }

@@ -12,6 +12,8 @@ import { rowText, textOf } from '../lib/questions.js'
 import { useProfileStore } from '../stores/profile.js'
 import { useAppTestStore } from '../stores/appTest.js'
 import AppLogo from './AppLogo.vue'
+import FlowProgress from './FlowProgress.vue'
+import { useOnboardingFlow } from '../onboardingFlow.js'
 import ScoreChoice from './ScoreChoice.vue'
 
 defineProps({ phone: Boolean })
@@ -22,6 +24,8 @@ const card = ref(null)
 const def = computed(() => store.survey.prepare)
 const answers = computed(() => store.draft?.prepare ?? {})
 const editing = computed(() => !!store.draft?.editing)
+const appTest = useAppTestStore()
+const flow = useOnboardingFlow(() => !editing.value && appTest.available && !appTest.started)
 // The shown questions in the layout's order, and their words on screen (config/profile_questions.json, lib/questions.js).
 const keys = computed(() => store.prepareSteps)
 const step = computed(() => Math.max(0, (store.draft?.step ?? store.profileSteps.length) - store.profileSteps.length))
@@ -50,8 +54,7 @@ async function next() {
     return
   }
   // A new profile goes on to the app test's intro (when it is open and not started); an edit stays on the profile.
-  const isNew = !store.draft.editing
-  if (await store.finish() && isNew) await useAppTestStore().offerAfterProfile(router)
+  await appTest.saveProfileThenTest(() => store.finish(), router, !store.draft.editing)
 }
 /** Back: the previous question, or from the first one the profile's last step (Weather). */
 function back() {
@@ -75,14 +78,8 @@ watch(step, () => nextTick(() => card.value?.querySelector('h2')?.focus()))
     </header>
 
     <div class="body">
-      <div class="progress-row">
-        <span v-if="!phone" class="progress-title">{{ def.title.en }}</span>
-        <span class="step" data-testid="prepare-step">Question {{ step + 1 }} of {{ count }} · optional</span>
-      </div>
-      <div class="progress" role="progressbar" :aria-valuemin="1" :aria-valuemax="count" :aria-valuenow="step + 1"
-           :aria-valuetext="`Question ${step + 1} of ${count}`" :aria-label="def.title.en">
-        <span v-for="(x, i) in def.questions" :key="x.code" class="seg" :class="{ on: i <= step }" />
-      </div>
+      <FlowProgress :title="def.title.en" :position="store.draft.step" :total="flow.total.value" suffix=" · optional"
+                    :phone="phone" testid="prepare-step" />
 
       <section ref="card" class="card panel" :aria-labelledby="`p-${q.code}`">
         <h2 :id="`p-${q.code}`" tabindex="-1">{{ title }}</h2>
@@ -139,11 +136,6 @@ p, h2 { margin: 0; }
 .spacer { flex: 1; }
 .link { border: 0; background: none; padding: var(--space-2); min-height: var(--touch-phone); color: var(--text-2); text-decoration: underline; }
 .body { width: min(100%, var(--onboarding-w)); margin-top: var(--space-5); }
-.progress-row { display: flex; justify-content: space-between; font-weight: var(--fw-semibold); color: var(--text-2); }
-.progress-row .step { margin-left: auto; }
-.progress { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-1); margin: var(--space-2) 0 var(--space-4); }
-.seg { height: var(--progress-h); border-radius: var(--radius-pill); background: var(--line); }
-.seg.on { background: var(--text-muted); }
 .card { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
 h2 { font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: 1.3; }
 .help { font-size: var(--fs-sm); color: var(--text-2); }

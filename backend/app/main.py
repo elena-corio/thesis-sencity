@@ -666,7 +666,17 @@ def _app_test_state(session: dict | None) -> dict | None:
         return None
     answered = db.app_test_answered(session["id"])
     return {"finished": session["finished_at"] is not None, "answered": [a["photo_id"] for a in answered],
-            "rated": sum(1 for a in answered if a["rating"] is not None)}
+            "rated": sum(1 for a in answered if a["rating"] is not None), "accuracy": app_test_accuracy(answered)}
+
+
+def app_test_accuracy(answered: list[dict]) -> dict:
+    """How close the app's estimates were to the person's own ratings, for their profile page: the photos with both,
+    the average gap in points and the share within 1 point (None without any). Shown to the person only."""
+    gaps = [abs(a["rating"] - a["estimate"]["comfort"]) for a in answered
+            if a["rating"] is not None and isinstance(a.get("estimate"), dict) and isinstance(a["estimate"].get("comfort"), int)]
+    if not gaps:
+        return {"n": 0, "gap": None, "within1": None}
+    return {"n": len(gaps), "gap": round(sum(gaps) / len(gaps), 2), "within1": round(sum(g <= 1 for g in gaps) / len(gaps), 2)}
 
 
 @app.get("/api/app-test")
