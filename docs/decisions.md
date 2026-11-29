@@ -2,6 +2,11 @@
 
 One entry per decision, newest at the top. **(proposed)** marks a choice Claude made where the brief leaves it open; it stands until Elena confirms or changes it. **(accepted)** means Elena confirmed it.
 
+## 2026-11-29 – Each element in one list at most (accepted)
+**Context.** Testers saw the same element under "Might bother you" and "Might feel good". The model answers the survey's B2, where an element can be "pleasant", "unpleasant" or "both", and "both" went into both lists; a place with several photos could also put an element in both lists when its photos disagreed.
+**Decision (Elena).** Each element appears in one list at most; one that might both help and bother appears in neither.
+**How (Claude).** The server's lists leave out "both" (and an element marked pleasant and unpleasant separately); the model's answer is kept as it came (`B2_marked`), so the study comparison is unchanged. The browser applies the same rule (`oneList`) to ratings kept from before and to places combining several photos. Everywhere the lists show: the place card, the walk, the report, the app test; the app test's saved estimate holds the lists as shown, so answers saved before this date may still have an element in both. An element rated 4 in the profile can still show under "Might bother you": that is the model's judgement for that photo, not filtered.
+
 ## 2026-11-29 – App test: the estimate's number froze on a translated page (fix; data note proposed)
 **Context.** A tester with the page translated to Italian by the browser saw "3 su 5" for all 8 photos, while the dot and the word (Easy, …) changed. Reproduced: browser translation swaps each text on the page for a translated copy, and the photo screen was reused from photo to photo, so the number Vue patched in place stayed as first shown. The ratings themselves were right: each answer saved the estimate actually made for that photo.
 **Fix (Claude).** The photo screen is keyed by photo, so each photo gets a new screen. A browser test translates the page the same way and checks that photo 2 shows its own number.

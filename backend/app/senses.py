@@ -123,8 +123,10 @@ PRESENCE_RULES = {**TEMPLATE_RULES, "required": [*TEMPLATE_RULES["required"], "t
 COUNTED = "crowds"  # the element decided from a count
 OUTPUT_FIELDS = ("B1_comfort", "B2_marked", "B2_none", "reasoning")
 SLOT = "{ELEMENTS}"
-BOTHERS = ("unpleasant", "both")
-FEELS_GOOD = ("pleasant", "both")
+# Each element in one list at most (Elena, 2026-11-29): "both" (or pleasant and unpleasant marked separately) is in
+# neither, since it would read as a contradiction. The model's answer itself is kept as it came (`B2_marked`).
+BOTHERS = "unpleasant"
+FEELS_GOOD = "pleasant"
 GENERAL = "general"  # the end of every rating key: only general (V0) ratings are cached here
 PROFILE_PART = "|profile "  # personal ratings were once cached under this; they are removed (drop_personal)
 # How this app puts the request together from the export. A change here makes earlier personal ratings stale (their
@@ -551,8 +553,8 @@ def _view(export: Export, entry: dict, cached: bool, personal: bool = False) -> 
     for mark in output["B2_marked"]:
         answers.setdefault(mark["element"], set()).add(mark["answer"])
 
-    def having(kinds):
-        return [element_view(export, c) for c in export.elements if answers.get(c, set()) & set(kinds)]
+    def having(kind):
+        return [element_view(export, c) for c in export.elements if answers.get(c) == {kind}]
 
     return {
         "comfort": output["B1_comfort"],

@@ -24,7 +24,7 @@ import config from '../config.js'
 import { B1, B1_WORDS, CONSENT_TEXT, REASONS, SCENARIO } from '../lib/appTest.js'
 import { AUTH_ON } from '../lib/auth.js'
 import { sourceOf } from '../lib/photos.js'
-import { bySense, levelWord } from '../lib/senses.js'
+import { bySense, levelWord, oneList } from '../lib/senses.js'
 import { useAppTestStore } from '../stores/appTest.js'
 import { useProfileStore } from '../stores/profile.js'
 
@@ -57,8 +57,10 @@ const busy = ref(false)
 
 const photoUrl = computed(() => (p.value ? sourceOf(p.value).url(p.value) : null))
 const credit = computed(() => (p.value ? sourceOf(p.value).credit(p.value) : ''))
-const bothers = computed(() => bySense(est.value?.result?.bothers ?? []))
-const pleases = computed(() => bySense(est.value?.result?.feels_good ?? []))
+// Each element in one list at most: one that might both bother and please is in neither (lib/senses.js oneList).
+const lists = computed(() => oneList(est.value?.result?.bothers ?? [], est.value?.result?.feels_good ?? []))
+const bothers = computed(() => bySense(lists.value.bothers))
+const pleases = computed(() => bySense(lists.value.feelsGood))
 const comfortWords = (n) => (n === 1 ? B1.ends[0] : n === 5 ? B1.ends[1] : config.comfortWords[n])
 
 onMounted(async () => {
