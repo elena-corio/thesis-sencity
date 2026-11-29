@@ -17,6 +17,7 @@ from datetime import date
 from pathlib import Path
 
 import numpy as np
+import requests
 from shapely.geometry import mapping
 from shapely.prepared import prep
 
@@ -25,6 +26,7 @@ from tool.geo import LocalProjection, circle
 from tool.infrared import ThermalError, run_utci
 from tool import osm_local
 from tool.osm import build_segments, fetch_overpass, parse, parse_buildings
+from tool.photos.mapillary import MapillaryError
 from tool.thermal import segment_values
 
 from . import photos as photos_mod
@@ -79,18 +81,35 @@ def feature(seg, proj: LocalProjection, photos: list | None) -> dict:
     }
 
 
+class PhotosMissing(MapillaryError):
+    """Some streets' photo lookups failed twice: the others are done and kept, so Try again looks up only these. The
+    message is the one the app shows (app/main.py `_area_failure`)."""
+
+    def __init__(self, missing: int, total: int):
+        super().__init__(f"{missing} of {total} streets have no photos yet: the street photos (Mapillary) are slow "
+                         "right now. Try again to load the rest.")
+
+
 def lookup_photos(segments: list, proj: LocalProjection, cfg: dict, directions: dict | None = None, indoor=None,
                   streets: list | None = None):
     """Yield (done, segment, its photos) as the lookups finish, several at a time (app/photos.py). `directions`
     (routes): {segment id: True if walked along its own drawing, False if against it}; such a street gets photos facing
     the way it is walked. `indoor`: building footprints (prepared), whose Street View photos are left out. `streets`:
     every street and place of the area or route (default: `segments`), so a photo nearer another street is not used.
-    Stops as soon as the caller stops reading."""
+    Stops as soon as the caller stops reading. A lookup that fails (a timeout, a dropped connection) is tried once more;
+    if it fails again its photos are None, and the caller goes on with the others (2026-11-29: one slow Mapillary
+    answer stopped the whole area)."""
     finder = photos_mod.Finder(cfg, proj, indoor, streets if streets is not None else segments)
     directions = directions or {}
 
     def one(seg):
-        return seg, finder.photos(seg, directions.get(seg.id))
+        for attempt in range(2):
+            try:
+                return seg, finder.photos(seg, directions.get(seg.id))
+            except requests.RequestException:
+                if attempt == 1:
+                    return seg, None
+        return seg, None
 
     pool = ThreadPoolExecutor(max_workers=cfg["mapillary"]["workers"])
     try:
@@ -137,10 +156,16 @@ def run_area(lat: float, lon: float, radius: int, cfg: dict, key: str | None = N
 
     finished = False
     try:
+        missing = 0
         for done, seg, photos in lookup_photos(todo, proj, cfg, indoor=indoor, streets=segments):
+            if photos is None:
+                missing += 1
+                continue
             found[seg.id] = photos
             features[seg.id] = feature(seg, proj, photos)
-            yield {"type": "segment", "feature": features[seg.id], "done": total - len(todo) + done, "total": total}
+            yield {"type": "segment", "feature": features[seg.id], "done": total - len(todo) + done - missing, "total": total}
+        if missing:
+            raise PhotosMissing(missing, total)  # what was found is kept below, for Try again
         finished = True
     finally:
         if key and not finished and found:

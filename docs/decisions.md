@@ -2,6 +2,10 @@
 
 One entry per decision, newest at the top. **(proposed)** marks a choice Claude made where the brief leaves it open; it stands until Elena confirms or changes it. **(accepted)** means Elena confirmed it.
 
+## 2026-11-29 – One slow photo lookup no longer stops the area (proposed)
+**Context.** After the memory fix the app loaded, then stopped loading in any layer, and went on again after a while. The streets came from the local copy in 0.1 s; Mapillary answered in 4–18 s per street that day (normally about 0.4 s), and one answer slower than its 20 s limit ended the whole area or route.
+**Proposed (Claude).** A photo lookup that fails (timeout, dropped connection) is asked once more. If it fails again, that street is left out and the others go on; at the end the app says "N of M streets have no photos yet: the street photos (Mapillary) are slow right now. Try again to load the rest.", and Try again looks up only those (the found photos are kept, as before). For areas and routes alike. A Mapillary setup error (no token) still stops at once.
+
 ## 2026-11-29 – One onboarding sequence, the profile after the photos; Try again for every thermal failure (accepted; details proposed)
 **Decision (Elena).** The onboarding's parts run as one sequence, without the count and bar starting again, and the profile is not shown before the photos: it comes after them, with how accurate the app's estimates were. When thermal comfort fails there is always a Try again.
 **Proposed (Claude).**

@@ -262,9 +262,15 @@ def build_corridor(start: dict, end: dict, cfg: dict, key: str | None = None):
     yield {"type": "segments", "total": total, "done": total - len(todo)}
     finished = False
     try:
+        missing = 0
         for done, seg, photos in area_mod.lookup_photos(todo, proj, cfg, walk_directions(ways_found), streets=segments):
+            if photos is None:
+                missing += 1
+                continue
             found[seg.id] = photos
-            yield {"type": "segment", "done": total - len(todo) + done, "total": total}
+            yield {"type": "segment", "done": total - len(todo) + done - missing, "total": total}
+        if missing:
+            raise area_mod.PhotosMissing(missing, total)  # what was found is kept below, for Try again
         finished = True
     finally:
         if key and not finished and found:
