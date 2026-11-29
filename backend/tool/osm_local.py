@@ -4,10 +4,14 @@
   python -m tool.osm_local --limit 16   # the 16 tiles nearest Stephansplatz: the inner districts (on Render, ~15 min)
   python -m tool.osm_local --limit 2    # only two tiles, to try it
   python -m tool.osm_local --refresh    # downloads every tile again
+  python -m tool.osm_local --pack       # packs runs/osm/vienna/ into backend/tool/data/osm_vienna.zip (committed)
 
 The city is cut into square tiles, each the raw Overpass answer for walkable ways, parks, squares and buildings. A
-request reads the tiles it touches. Street segments are still cut per circle, from the same data and by the same code as
-before. If a tile is missing, or the request is outside the city, the caller asks Overpass as usual. Only OpenStreetMap
+request reads the tiles it touches: from the packed copy (osm_local.pack, one zip in the repo, so Render has it without
+a download), else from the download folder (osm_local.dir). The pack keeps only what tool.osm.parse and parse_buildings
+read: the tags in `kept_tags`, and node ids on streets, parks and squares. Coordinates stay as Overpass gives them
+(rounding them moved some segments). Repack after changing the OSM tag lists in config/tool.yaml. Street segments are
+still cut per circle, from the same data and by the same code as before. If a tile is missing, or the request is outside the city, the caller asks Overpass as usual. Only OpenStreetMap
 data is stored: no photos, nothing about the person.
 """
 import argparse
@@ -15,6 +19,7 @@ import json
 import math
 import os
 import time
+import zipfile
 from pathlib import Path
 
 import requests
@@ -47,7 +52,21 @@ def tiles_for(box: tuple, local: dict) -> list[tuple[int, int]] | None:
 
 
 def tile_path(tile: tuple[int, int], local: dict) -> Path:
-    return REPO_ROOT / local["dir"] / f"{tile[0]}_{tile[1]}.json"
+    return REPO_ROOT / local["dir"] / tile_name(tile)
+
+
+def tile_name(tile: tuple[int, int]) -> str:
+    return f"{tile[0]}_{tile[1]}.json"
+
+
+def _load_tile(tile: tuple[int, int], local: dict) -> dict:
+    """One tile, from the packed copy if it has it, else from the download folder. Raises OSError or ValueError."""
+    pack = REPO_ROOT / local["pack"] if local.get("pack") else None
+    if pack and pack.exists():
+        with zipfile.ZipFile(pack) as z:
+            if tile_name(tile) in z.namelist():
+                return json.loads(z.read(tile_name(tile)))
+    return json.loads(tile_path(tile, local).read_text(encoding="utf-8"))
 
 
 def _bounds(el: dict) -> tuple | None:
@@ -75,8 +94,8 @@ def _read(box: tuple, cfg: dict, keep=None) -> dict | None:
     found = {}
     for tile in tiles:
         try:
-            data = json.loads(tile_path(tile, local).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            data = _load_tile(tile, local)
+        except (OSError, ValueError, zipfile.BadZipFile):
             return None
         for el in data["elements"]:
             key = (el["type"], el["id"])
@@ -173,11 +192,56 @@ def download(cfg: dict, limit: int | None = None, refresh: bool = False) -> int:
     return failed
 
 
+def kept_tags(cfg: dict) -> set[str]:
+    """The tag keys tool.osm.parse and parse_buildings read; the pack drops every other tag."""
+    osm = cfg["osm"]
+    return {"highway", "area", "name", "building"} | set(osm.get("exclude_tags", {})) | set(osm["area_tags"])
+
+
+def slim(el: dict, keep: set[str]) -> dict:
+    """An element with only what the app reads. Node ids stay where parse needs them (streets, parks, squares), not on
+    plain buildings. Coordinates are kept exactly: rounding them to 6 decimals changed some segments."""
+    tags = {k: v for k, v in el.get("tags", {}).items() if k in keep}
+    out = {"type": el["type"], "id": el["id"], "tags": tags}
+    if "bounds" in el:
+        out["bounds"] = el["bounds"]
+    if "geometry" in el:
+        out["geometry"] = el["geometry"]
+        if "nodes" in el and set(tags) - {"building", "name"}:
+            out["nodes"] = el["nodes"]
+    if "members" in el:
+        out["members"] = [{"type": "way", "role": m.get("role", ""), "geometry": m.get("geometry") or []}
+                          for m in el["members"] if m.get("type") == "way"]
+    return out
+
+
+def pack(cfg: dict) -> int:
+    """Every downloaded tile, slimmed, into one zip at osm_local.pack. Returns how many tiles it holds."""
+    local = cfg["osm_local"]
+    keep = kept_tags(cfg)
+    target = REPO_ROOT / local["pack"]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_suffix(".tmp")
+    tiles = [t for t in by_distance(local) if tile_path(t, local).exists()]
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for tile in tiles:
+            data = json.loads(tile_path(tile, local).read_text(encoding="utf-8"))
+            z.writestr(tile_name(tile), json.dumps({"elements": [slim(e, keep) for e in data["elements"]]}, separators=(",", ":")))
+    os.replace(tmp, target)
+    cols, rows = _grid(local)
+    print(f"{len(tiles)} of {cols * rows} tiles packed into {local['pack']}: {target.stat().st_size / 1e6:.1f} MB", flush=True)
+    return len(tiles)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Download a local copy of OpenStreetMap for the city in config/tool.yaml (osm_local).")
     ap.add_argument("--limit", type=int, default=None, help="only the N tiles nearest osm_local.centre (16: the inner districts)")
     ap.add_argument("--refresh", action="store_true", help="fetch every tile again")
+    ap.add_argument("--pack", action="store_true", help="pack the downloaded tiles into osm_local.pack (no download)")
     args = ap.parse_args()
+    if args.pack:
+        pack(load_config())
+        return
     failed = download(load_config(), args.limit, args.refresh)
     print("done" if not failed else f"{failed} tiles failed: run the script again to fetch only those")
     raise SystemExit(1 if failed else 0)

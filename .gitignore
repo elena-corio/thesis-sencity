@@ -36,6 +36,10 @@ runs/
 # The local database (SQLite, accounts and profiles in development)
 .local/
 data/
+# ...except the packed OpenStreetMap copy of Vienna (ODbL, OpenStreetMap data only): this one file, nothing else there
+!backend/tool/data/
+backend/tool/data/*
+!backend/tool/data/osm_vienna.zip
 
 # Images: Street View images must never be stored (Google Maps Platform terms).
 # Only the design canvas screenshots are committed.

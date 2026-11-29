@@ -84,15 +84,29 @@ Example of the paid check, after reading the estimate:
 
 ### `tool.osm_local`: a local copy of Vienna's streets
 
-Downloads OpenStreetMap's streets, paths, parks, squares and buildings for Vienna into `runs/osm/vienna/` (not committed; on Render the persistent disk), so a new area or route does not wait for the public Overpass server. Free, about one to two hours once: 112 tiles, the centre first, with a pause between them. It resumes where it stopped, so run it again after an interruption. No photos are looked up and nothing is rated.
+The API reads Vienna's streets, paths, parks, squares and buildings from `backend/tool/data/osm_vienna.zip` (committed,
+about 42 MB, all 112 tiles), so a new area or route does not wait for the public Overpass server, on your computer and on
+Render alike. Outside Vienna it asks Overpass as before. Settings are in `osm_local` in `config/tool.yaml`.
+
+To refresh it with newer OpenStreetMap data, download the tiles into `runs/osm/vienna/` (not committed, about 300 MB;
+free, one to two hours, the centre first, with a pause between tiles; it resumes where it stopped), then pack them:
 
 ```bash
-../.venv/Scripts/python -m tool.osm_local             # what is missing
-../.venv/Scripts/python -m tool.osm_local --limit 2   # only two tiles, to try it
-../.venv/Scripts/python -m tool.osm_local --refresh   # everything again, for newer OpenStreetMap data
+../.venv/Scripts/python -m tool.osm_local             # download what is missing into runs/osm/vienna/
+../.venv/Scripts/python -m tool.osm_local --limit 2   # only the two tiles nearest Stephansplatz, to try it
+../.venv/Scripts/python -m tool.osm_local --refresh   # download everything again, for newer OpenStreetMap data
+../.venv/Scripts/python -m tool.osm_local --pack      # pack runs/osm/vienna/ into backend/tool/data/osm_vienna.zip
 ```
 
-The API reads a tile as soon as it exists; no restart is needed. Outside Vienna, or where a tile is missing, it asks Overpass as before. Settings are in `osm_local` in `config/tool.yaml`.
+`--pack` keeps only what the app reads (the tags in the `osm` tag lists, plus `name`, `area`, `building`; node ids on
+streets, parks and squares), so pack again after changing those lists. A tile missing from the pack is read from
+`runs/osm/vienna/` if it is there. No photos are looked up and nothing is rated.
+
+**Licence.** The pack is OpenStreetMap data, © OpenStreetMap contributors, available under the
+[Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/); see
+<https://www.openstreetmap.org/copyright>. It is redistributed here unchanged except for dropped tags and node ids. The
+credit "© OpenStreetMap contributors" is shown wherever the streets are (the map, the walk and the report). The ODbL
+applies to the pack itself, not to the rest of this repository.
 
 ### `tool.review_server`: check the photos
 
@@ -325,15 +339,10 @@ invite-only mode), counted against `streetview.daily_image_cap`.
 Later deploys: Manual Deploy > Deploy latest commit (`autoDeploy` is off). The start command runs `python -m app.db
 migrate` first, so new tables (the app test's) are created in the Render database on the first start.
 
-**Vienna's streets on Render's disk (faster new areas).** Without a local copy, every new area asks the public
-Overpass servers, which is slow. Once, in Render > `sencity` > **Shell**:
-```bash
-cd backend && python -m tool.osm_local --limit 16   # the 16 tiles nearest Stephansplatz: the inner districts, ~15 minutes
-```
-It saves into `runs/osm/vienna/` on the persistent disk (about 3 MB a tile), so it survives deploys. Each new area logs
-where its streets came from: `area streets: local copy, 0.3 s` (from the disk) or `area streets: Overpass, 40.2 s`. Keep the Shell
-open until it prints "done"; if it stops, run it again: it goes on with the missing tiles. Without `--limit` it fetches
-all 112 tiles (about 300 MB, one to two hours). An area or route outside the downloaded tiles still asks Overpass.
+**Vienna's streets on Render.** They come with the deploy (`backend/tool/data/osm_vienna.zip`), so nothing needs to be
+downloaded there. Each new area logs where its streets came from: `area streets: local copy, 0.3 s` or
+`area streets: Overpass, 40.2 s` (outside Vienna). Tiles downloaded earlier in the Render Shell (`runs/osm/vienna/` on
+the disk) are no longer needed; `rm -r runs/osm` in the Shell frees the space.
 
 **Exporting the app test from Render.** The database accepts no outside connections (`ipAllowList: []`). To export:
 1. Render > `sencity-db` > Info: copy the **External Database URL** (keep it out of chats and files).

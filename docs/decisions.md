@@ -2,6 +2,18 @@
 
 One entry per decision, newest at the top. **(proposed)** marks a choice Claude made where the brief leaves it open; it stands until Elena confirms or changes it. **(accepted)** means Elena confirmed it.
 
+## 2026-11-29 – Vienna's streets packed into the repo (accepted; details proposed)
+**Context.** Downloading the tiles on Render was too slow: the centre tiles took over 3 minutes each and three failed with a read timeout. Elena already has all 112 tiles on her computer (303 MB).
+**Decision (Elena).** Use the local copy instead of downloading on Render: if it is under about 50 MB, commit it in a tracked folder, un-ignore only that file (not the rest of `data/`), and load it from there; keep "© OpenStreetMap contributors" where the streets are shown and note the ODbL licence in the README.
+**Proposed (Claude).**
+- *Size:* gzip alone gave 56 MB. Dropping what the app never reads (addresses, surfaces and other tags; node ids on plain buildings) and zipping gives **42.4 MB**, one file: `backend/tool/data/osm_vienna.zip`, one member per tile, read without unpacking the rest. Rounding coordinates to 6 decimals would have saved 3.5 MB more but moved some segments (other ids, buildings 1% smaller), so they stay exact. Checked at 6 places (Stephansplatz, Karlsplatz, Graben, Prater, Floridsdorf, Liesing): the same segments, ids and building outlines as from the raw tiles, read in 0.1–0.3 s.
+- *Reading order:* the pack first, then `runs/osm/vienna/` for a tile it lacks, then Overpass. `python -m tool.osm_local --pack` makes the pack from the download folder (a refresh: download, pack, commit).
+- *Ignore rules:* `data/` stays ignored everywhere; the exceptions are the folder `backend/tool/data/` and, inside it, only `osm_vienna.zip`. A test runs `git check-ignore` on survey, app-test, photo and other data paths: only the pack may be committed.
+- *Render:* no download and no disk needed for the streets; the tiles downloaded there earlier can be deleted. The 10-minute timeout tried in the Render Shell was never committed (`osm_local.timeout_s` stays 180), and the next deploy drops it.
+- *Licence:* the README notes ODbL 1.0 and the source; the credit was already on the map, the walk, the phone sheet and the report.
+**Alternatives.** A release asset or the Render disk (upload by hand): not needed, since it fits. Committing the 112 raw files: 303 MB.
+**Supersedes** the download step of "Vienna's streets on Render's disk" (2026-11-28).
+
 ## 2026-11-28 – The app test comes right after the profile questions (accepted; details proposed)
 **Decision (Elena).** The photo ratings start right after the profile questions instead of being something to find. After the last question: a short intro (8 places, about 10 minutes, the app's estimate, then your own rating), the consent box (not pre-ticked), **Start** and **Skip for now**. Start (with consent) leads straight into the first photo; Skip for now leads to the map and saves nothing. A small entry point ("Rate 8 places") opens the same intro for people who skipped, and goes away once the 8 photos are done. Someone who stops halfway comes back at the next unrated photo, with what was saved kept. The data says whether a person started from the profile flow or from the entry point, and whether they skipped first.
 **Proposed (Claude).**
