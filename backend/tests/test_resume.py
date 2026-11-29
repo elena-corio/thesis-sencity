@@ -126,3 +126,32 @@ def test_route_try_again_goes_on_from_the_failed_photos(setup):
     assert next(e for e in second if e["type"] == "segments")["done"] == len(kept)
     assert second[-1]["type"] == "routes"
     assert not steps.exists(where, key)
+
+
+def test_one_slow_answer_does_not_stop_the_area(setup, monkeypatch):
+    """2026-11-29: a single Mapillary timeout stopped every layer. A lookup that fails once is asked again."""
+    client, prov, calls, tmp = setup
+    failed_once = set()
+
+    def once(s, coords, kind, cfg):
+        lat = max(c[1] for c in coords)
+        if lat > NORTH and lat not in failed_once:
+            failed_once.add(lat)
+            raise requests.ReadTimeout("slow")
+        return fake_photo(coords)
+
+    fake_mapillary(monkeypatch, once)
+    out = events(client.post("/api/area", json=AREA_REQ))
+    assert failed_once and out[-1]["type"] != "error" and "done" in [e["type"] for e in out]
+
+
+def test_streets_that_keep_failing_are_counted_and_the_others_still_load(setup):
+    client, prov, calls, tmp = setup
+    out = events(client.post("/api/area", json=AREA_REQ))
+    total = next(e for e in out if e["type"] == "segments")["total"]
+    loaded = [e for e in out if e["type"] == "segment"]
+    assert loaded and out[-1]["type"] == "error"
+    missing = total - len(loaded)
+    assert out[-1]["message"] == (f"{missing} of {total} streets have no photos yet: the street photos (Mapillary) are "
+                                  "slow right now. Try again to load the rest.")
+    assert [e["done"] for e in loaded] == list(range(1, len(loaded) + 1))  # the count never skips ahead
