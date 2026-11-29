@@ -190,3 +190,34 @@ test.describe('the app test', () => {
     expect(await layoutProblems(page)).toEqual([])
   })
 })
+
+test.describe('the app test, translated by the browser', () => {
+  test.use({ viewport: { width: 1440, height: 1500 } })
+
+  // 2026-11-29, a tester with the page translated to Italian saw "3 of 5" on every photo although the dot and the word
+  // changed. Browser translation swaps each text for a <font> copy, so text Vue patches in place stays as first shown.
+  test('each photo shows its own estimate, also after the page was translated', async ({ page }) => {
+    await mockAppTest(page)
+    await withSavedProfile(page, PROFILE)
+    await page.goto('/app-test?from=profile')
+    await page.getByTestId('app-test-box').check()
+    await page.getByTestId('app-test-start').click()
+    const level = page.getByTestId('app-test-estimate').locator('.level')
+    await expect(level).toContainText('2 of 5')
+    // What Chrome's translation does to the page: every text replaced by a <font> with the translated words.
+    await page.evaluate(() => {
+      const walker = document.createTreeWalker(document.querySelector('[data-panel="app-test"]'), NodeFilter.SHOW_TEXT)
+      const nodes = []
+      while (walker.nextNode()) if (walker.currentNode.textContent.trim()) nodes.push(walker.currentNode)
+      for (const n of nodes) {
+        const font = document.createElement('font')
+        font.textContent = n.textContent
+        n.replaceWith(font)
+      }
+    })
+    await choose(page, 4)
+    await page.getByTestId('app-test-next').click()
+    await expect(page.getByTestId('app-test-place')).toContainText('2 of 3')
+    await expect(level).toContainText('4 of 5')
+  })
+})

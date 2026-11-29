@@ -175,7 +175,9 @@ async function next(skip = false) {
     </section>
 
     <!-- 2. One photo -->
-    <section v-else-if="p" class="card panel" :aria-labelledby="`t-place-${p.order}`" :data-photo="p.id">
+    <!-- Keyed by photo: each photo gets a new screen, not the last one's text patched. Browser translation swaps every
+         text for a translated copy, and a patched number stayed as first shown (2026-11-29: "3 su 5" on all 8 photos). -->
+    <section v-else-if="p" :key="p.id" class="card panel" :aria-labelledby="`t-place-${p.order}`" :data-photo="p.id">
       <div class="progress-row">
         <h2 :id="`t-place-${p.order}`" tabindex="-1" data-testid="app-test-place">Place {{ store.index + 1 }} of {{ total }}</h2>
         <span v-if="!store.saving" class="muted">Not saved</span>

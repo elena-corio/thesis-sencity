@@ -2,6 +2,11 @@
 
 One entry per decision, newest at the top. **(proposed)** marks a choice Claude made where the brief leaves it open; it stands until Elena confirms or changes it. **(accepted)** means Elena confirmed it.
 
+## 2026-11-29 – App test: the estimate's number froze on a translated page (fix; data note proposed)
+**Context.** A tester with the page translated to Italian by the browser saw "3 su 5" for all 8 photos, while the dot and the word (Easy, …) changed. Reproduced: browser translation swaps each text on the page for a translated copy, and the photo screen was reused from photo to photo, so the number Vue patched in place stayed as first shown. The ratings themselves were right: each answer saved the estimate actually made for that photo.
+**Fix (Claude).** The photo screen is keyed by photo, so each photo gets a new screen. A browser test translates the page the same way and checks that photo 2 shows its own number.
+**Data note (proposed, Elena to decide).** Answers given before this fix on a translated page saw the first photo's number for photos 2–8 (the right word and dot). The app does not know which sessions were translated; the thesis log can note it as a limitation of the pilot, and the affected tester's session can be flagged by hand.
+
 ## 2026-11-29 – "Print report" on the route card too (accepted; choice proposed)
 **Decision (Elena).** Either add the print button to the route card too, or remove it from the area card, and call it "Print report", since it prints the whole report.
 **Proposed (Claude).** Both cards keep a button, named "Print report" (was "Print area report" on the area card): the report is the same from either, with the profile, the area and the routes, as from the print icon and the account menu. Keeping it on both is the simpler change for people already used to it on the area card.
