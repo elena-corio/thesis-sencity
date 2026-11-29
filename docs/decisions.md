@@ -10,6 +10,14 @@ One entry per decision, newest at the top. **(proposed)** marks a choice Claude 
 - *After the last photo:* straight to the profile (`/profile?tested=1`), with "Thank you: you rated n places, and your answers are saved." and three figures, as in "How close SenCity is to you": the places with both an estimate and a rating, the points off on average, the share within 1 point; with "A prediction, not a reason." From the server (`session.accuracy`, computed from the saved answers), so it stays after a reload; worked out in the browser if the server's is missing. The same for the test opened later from "Rate 8 places". The end screen stays only for a finished test opened again. Shown to the person only; the export is unchanged.
 - *Try again:* a thermal failure while the photos are still being rated now says so on the loading card, with Try again (only thermal is asked again); after a failed season or time, Try again asks for that season and time again (area and route), where before the message said "Try again" with no button.
 
+## 2026-11-29 – Less memory per area: smaller pack tiles, one read at a time (proposed)
+**Context.** After the pack was deployed, Render reported "web service sencity exceeded memory limit" and answered 502: the Starter server has 512 MB, and each area parsed whole 2 × 3 km tiles (about 110 MB on top of the app's 85 MB), with Python keeping that memory afterwards.
+**Proposed (Claude).**
+- *Smaller tiles in the pack:* `osm_local.pack_tile_deg: 0.01` (about 0.7 × 1.1 km), cut from the same download, no new download; 880 tiles, 45.9 MB. An element is in every small tile it reaches into. Same segments, ids, buildings and route ways as the raw tiles at 7 places (one at the city's edge); peak per area about 163 → 126 MB.
+- *One read at a time:* the local copy is read under a lock, so areas at the same moment do not add up; the memory goes back to the system after the read and after the segments are cut (`gc` and glibc `malloc_trim`).
+- *`MALLOC_ARENA_MAX=2`* on Render (render.yaml; set it in the dashboard too): Python on Linux otherwise keeps freed memory in one pool per thread.
+**Alternatives.** Render Standard (2 GB, about $25 a month instead of $7): the sure fix, Elena's call; still worth it if 502s come back with several testers at once.
+
 ## 2026-11-29 – Vienna's streets packed into the repo (accepted; details proposed)
 **Context.** Downloading the tiles on Render was too slow: the centre tiles took over 3 minutes each and three failed with a read timeout. Elena already has all 112 tiles on her computer (303 MB).
 **Decision (Elena).** Use the local copy instead of downloading on Render: if it is under about 50 MB, commit it in a tracked folder, un-ignore only that file (not the rest of `data/`), and load it from there; keep "© OpenStreetMap contributors" where the streets are shown and note the ODbL licence in the README.

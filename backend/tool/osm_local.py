@@ -8,16 +8,20 @@
 
 The city is cut into square tiles, each the raw Overpass answer for walkable ways, parks, squares and buildings. A
 request reads the tiles it touches: from the packed copy (osm_local.pack, one zip in the repo, so Render has it without
-a download), else from the download folder (osm_local.dir). The pack keeps only what tool.osm.parse and parse_buildings
+a download, cut finer so a request holds less in memory), else from the download folder (osm_local.dir). The pack keeps only what tool.osm.parse and parse_buildings
 read: the tags in `kept_tags`, and node ids on streets, parks and squares. Coordinates stay as Overpass gives them
 (rounding them moved some segments). Repack after changing the OSM tag lists in config/tool.yaml. Street segments are
 still cut per circle, from the same data and by the same code as before. If a tile is missing, or the request is outside the city, the caller asks Overpass as usual. Only OpenStreetMap
 data is stored: no photos, nothing about the person.
 """
 import argparse
+import ctypes
+import gc
 import json
 import math
 import os
+import sys
+import threading
 import time
 import zipfile
 from pathlib import Path
@@ -59,16 +63,6 @@ def tile_name(tile: tuple[int, int]) -> str:
     return f"{tile[0]}_{tile[1]}.json"
 
 
-def _load_tile(tile: tuple[int, int], local: dict) -> dict:
-    """One tile, from the packed copy if it has it, else from the download folder. Raises OSError or ValueError."""
-    pack = REPO_ROOT / local["pack"] if local.get("pack") else None
-    if pack and pack.exists():
-        with zipfile.ZipFile(pack) as z:
-            if tile_name(tile) in z.namelist():
-                return json.loads(z.read(tile_name(tile)))
-    return json.loads(tile_path(tile, local).read_text(encoding="utf-8"))
-
-
 def _bounds(el: dict) -> tuple | None:
     """(west, south, east, north) of an element from Overpass "out geom"."""
     b = el.get("bounds")
@@ -85,25 +79,77 @@ def _touches(a: tuple, b: tuple) -> bool:
     return a[0] <= b[2] and a[2] >= b[0] and a[1] <= b[3] and a[3] >= b[1]
 
 
+def _pack_grid(local: dict) -> dict:
+    """The pack's own grid: the same box, cut finer (osm_local.pack_tile_deg), so a request reads less."""
+    return {**local, "tile_deg": local.get("pack_tile_deg", local["tile_deg"])}
+
+
+def _tiles_data(box: tuple, local: dict):
+    """The parsed tiles for the box: all from the pack if it has them, else all from the download folder; None when
+    neither can answer. A generator, so only one tile is in memory at a time."""
+    pack = REPO_ROOT / local["pack"] if local.get("pack") else None
+    if pack and pack.exists():
+        tiles = tiles_for(box, _pack_grid(local))
+        try:
+            with zipfile.ZipFile(pack) as z:
+                names = set(z.namelist())
+                if tiles and all(tile_name(t) in names for t in tiles):
+                    for t in tiles:
+                        yield json.loads(z.read(tile_name(t)))
+                    return
+        except (OSError, ValueError, zipfile.BadZipFile):
+            pass
+    tiles = tiles_for(box, local)
+    if not tiles or not all(tile_path(t, local).exists() for t in tiles):
+        yield None
+        return
+    for t in tiles:
+        yield json.loads(tile_path(t, local).read_text(encoding="utf-8"))
+
+
+# Render's server has 512 MB (2026-11-29: it ran out with several areas at once). One read at a time, and the memory a
+# read used goes back to the system afterwards, so requests at the same moment do not add up.
+_one_read = threading.Lock()
+
+
+def release_memory() -> None:
+    """Hand freed memory back to the system (glibc keeps it otherwise); nothing on Windows or macOS."""
+    gc.collect()
+    if sys.platform.startswith("linux"):
+        try:
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+        except (OSError, AttributeError):
+            pass
+
+
 def _read(box: tuple, cfg: dict, keep=None) -> dict | None:
     """The elements near the box, once each, in Overpass's shape; None when the local copy cannot answer."""
     local = cfg.get("osm_local")
-    tiles = tiles_for(box, local) if local else None
-    if not tiles:
+    if not local:
         return None
-    found = {}
-    for tile in tiles:
+    with _one_read:
         try:
-            data = _load_tile(tile, local)
-        except (OSError, ValueError, zipfile.BadZipFile):
-            return None
-        for el in data["elements"]:
-            key = (el["type"], el["id"])
-            if key in found or (keep and not keep(el)):
-                continue
-            bounds = _bounds(el)
-            if bounds and _touches(bounds, box):
-                found[key] = el
+            return _read_tiles(box, local, keep)
+        finally:
+            release_memory()
+
+
+def _read_tiles(box: tuple, local: dict, keep) -> dict | None:
+    found = {}
+    try:
+        for data in _tiles_data(box, local):
+            if data is None:
+                return None
+            for el in data["elements"]:
+                key = (el["type"], el["id"])
+                if key in found or (keep and not keep(el)):
+                    continue
+                bounds = _bounds(el)
+                if bounds and _touches(bounds, box):
+                    found[key] = el
+            del data
+    except (OSError, ValueError):
+        return None
     return {"elements": list(found.values())}
 
 
@@ -215,22 +261,40 @@ def slim(el: dict, keep: set[str]) -> dict:
     return out
 
 
+def _tile_box(tile: tuple[int, int], local: dict) -> tuple:
+    west, south, _e, _n = local["bbox"]
+    size = local["tile_deg"]
+    return west + tile[0] * size, south + tile[1] * size, west + (tile[0] + 1) * size, south + (tile[1] + 1) * size
+
+
 def pack(cfg: dict) -> int:
-    """Every downloaded tile, slimmed, into one zip at osm_local.pack. Returns how many tiles it holds."""
+    """Every downloaded tile, slimmed and cut into the pack's finer grid (osm_local.pack_tile_deg), into one zip at
+    osm_local.pack. Each small tile holds the elements of its download tile that reach into it, so an element can be
+    in several. Returns how many small tiles it holds."""
     local = cfg["osm_local"]
+    fine = _pack_grid(local)
     keep = kept_tags(cfg)
     target = REPO_ROOT / local["pack"]
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_suffix(".tmp")
-    tiles = [t for t in by_distance(local) if tile_path(t, local).exists()]
+    raw = [t for t in by_distance(local) if tile_path(t, local).exists()]
+    written = 0
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for tile in tiles:
-            data = json.loads(tile_path(tile, local).read_text(encoding="utf-8"))
-            z.writestr(tile_name(tile), json.dumps({"elements": [slim(e, keep) for e in data["elements"]]}, separators=(",", ":")))
+        for tile in raw:
+            elements = [slim(e, keep) for e in json.loads(tile_path(tile, local).read_text(encoding="utf-8"))["elements"]]
+            west, south, east, north = _tile_box(tile, local)
+            w0, s0, e0, n0 = local["bbox"]
+            eps = 1e-9  # the small tiles strictly inside this download tile, and inside the city's box
+            inner = (max(west, w0) + eps, max(south, s0) + eps, min(east, e0) - eps, min(north, n0) - eps)
+            for small in tiles_for(inner, fine) or []:
+                box = _tile_box(small, fine)
+                inside = [e for e in elements if (b := _bounds(e)) and _touches(b, box)]
+                z.writestr(tile_name(small), json.dumps({"elements": inside}, separators=(",", ":")))
+                written += 1
     os.replace(tmp, target)
-    cols, rows = _grid(local)
-    print(f"{len(tiles)} of {cols * rows} tiles packed into {local['pack']}: {target.stat().st_size / 1e6:.1f} MB", flush=True)
-    return len(tiles)
+    print(f"{len(raw)} downloaded tiles packed into {written} small tiles in {local['pack']}: "
+          f"{target.stat().st_size / 1e6:.1f} MB", flush=True)
+    return written
 
 
 def main() -> None:

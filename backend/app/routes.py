@@ -235,6 +235,8 @@ def build_corridor(start: dict, end: dict, cfg: dict, key: str | None = None):
             steps.save(where, key, "ways", ways_data)
     ways, node_xy, _areas, _dropped = parse(ways_data, proj, cfg)
     segments = build_segments(ways, node_xy, [], ellipse, cfg, None, {})
+    del ways_data, ways, node_xy  # the raw streets are not needed once cut into segments
+    osm_local.release_memory()
 
     graph = build_graph([(s.id, s.geom) for s in segments], r["connect_gap_m"])
     node_a, node_b = snap(graph, a, r["snap_max_m"]), snap(graph, b, r["snap_max_m"])
