@@ -33,6 +33,10 @@ services:
         value: 3.11.9
       - key: NODE_VERSION
         value: 24.12.0
+      # Python on Linux keeps freed memory in many per-thread pools; two pools keep the server under 512 MB
+      # (2026-11-29: "exceeded memory limit" with several areas at once).
+      - key: MALLOC_ARENA_MAX
+        value: "2"
       - key: PHOTO_SOURCE      # public builds use Mapillary (decision 2026-11-16); the API refuses Street View on Render
         value: mapillary
       - key: DATABASE_URL
