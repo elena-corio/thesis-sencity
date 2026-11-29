@@ -337,6 +337,12 @@ test.describe('desktop', () => {
     await expect(card).toContainText('Too many new thermal runs')
     await expect(card).toContainText('summer, 15:00')
     await expect(bar.getByRole('radio', { name: 'Summer' })).toHaveAttribute('aria-checked', 'true')
+    // Try again asks for the season that failed (2026-11-29: there was no button after a failed season).
+    const asked = []
+    page.on('request', (r) => { if (r.url().endsWith('/api/area')) asked.push(r.postDataJSON().season) })
+    await card.getByTestId('thermal-retry').click()
+    await expect.poll(() => asked).toEqual(['winter'])
+    await expect(card).toContainText('Too many new thermal runs')
   })
 
   test('a thermal failure keeps the photos and offers Try again', async ({ page }) => {

@@ -33,6 +33,8 @@ export const useRoutesStore = defineStore('routes', () => {
   const pointError = ref('')
   /** Why a new season or time could not be shown; the previous one stays on the map. */
   const windowError = ref('')
+  /** The season and time that failed while the routes kept the shown one: Try again asks for it again. */
+  const failedWindow = ref(null)
   const thermalWindow = ref({ ...config.thermalDefault })
   /** The window and station of the routes shown. */
   const info = ref(null)
@@ -243,6 +245,7 @@ export const useRoutesStore = defineStore('routes', () => {
   /** Something failed: with routes on the map they stay, for the season and time they show. */
   function failed(message) {
     if (hasResult.value) {
+      failedWindow.value = { ...thermalWindow.value }
       if (info.value) thermalWindow.value = { season: info.value.season, time: info.value.time }
       windowError.value = message
       load.value = 'ready'
@@ -291,6 +294,13 @@ export const useRoutesStore = defineStore('routes', () => {
       if (signal.aborted) return
       failed((err.status === 429 || err.status === 422) && err.message ? err.message : generic)
     }
+  }
+
+  /** Try again after a failure with the routes still on the map: the season and time (and layer) that failed. */
+  function retryWindow() {
+    if (failedWindow.value) thermalWindow.value = failedWindow.value
+    failedWindow.value = null
+    return find()
   }
 
   /** The Analyse button, or Enter in the End field: only once both points are set and nothing is asked yet. */
@@ -361,7 +371,7 @@ export const useRoutesStore = defineStore('routes', () => {
 
   return {
     inputsOpen, fieldTarget, armField, disarmField, takeField,
-    start, end, load, progress, error, pointError, windowError, thermalWindow, info, layer, routes, verdict,
+    start, end, load, progress, error, pointError, windowError, retryWindow, thermalWindow, info, layer, routes, verdict,
     segments, visible, selected, hoverKey, hoverRoute, byKeyboard, returnKey, step, hasResult, windowActive,
     shown, allStretches, selectedStretch, selectedRoute, previewing, aerialDistance,
     applySenses, setLayer, candidates, finishSenses,

@@ -179,6 +179,7 @@ const profileStore = useProfileStore()
       <SensesPanel v-if="routes.layer === 'senses'" scope="routes" />
       <SensesFoot v-if="routes.layer === 'senses' || routes.layer === 'overall'" scope="routes" />
       <p v-if="routes.windowError" class="window-error" role="status">{{ routes.windowError }}</p>
+      <button v-if="routes.windowError" type="button" class="btn retry" data-testid="route-retry" @click="routes.retryWindow()">Try again</button>
       <div v-if="!phone" class="walk">
         <button type="button" class="btn btn-primary" :data-walk="walk.main" @click="walkStore.start(walk.main, $event.detail === 0)">Walk route {{ walk.main }}</button>
         <button v-if="walk.other" type="button" class="btn" :data-walk="walk.other" @click="walkStore.start(walk.other, $event.detail === 0)">Walk {{ walk.other }}</button>
@@ -251,6 +252,7 @@ const profileStore = useProfileStore()
   border-radius: var(--radius-btn); background: var(--ground);
 }
 .window-error { margin: var(--space-3) 0 0; font-size: var(--fs-sm); }
+.retry { margin-top: var(--space-2); }
 
 /* Board Routes 3: the main button takes the room, the other is as wide as its words. */
 .walk { display: flex; gap: var(--space-2); margin-top: var(--space-3); }

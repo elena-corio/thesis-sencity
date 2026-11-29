@@ -49,6 +49,8 @@ export const useAreaStore = defineStore('area', () => {
   // Thermal comfort, after the photos (Flow 3): 'idle' | 'loading' | 'ready' | 'error'.
   const thermal = ref('idle')
   const thermalError = ref('')
+  /** The season and time that could not be loaded while the streets kept the shown one: Try again asks for it again. */
+  const failedWindow = ref(null)
   /** The window and weather station of the values shown. @type {import('vue').Ref<{season:string, time:string, station:{name:string, distance_km:number|null}} | null>} */
   const thermalInfo = ref(null)
   /** The season and time asked for; thermalInfo is what the streets show until it arrives. */
@@ -230,6 +232,7 @@ export const useAreaStore = defineStore('area', () => {
   })
 
   function applyThermal(e) {
+    failedWindow.value = null
     segments.value = withThermal(segments.value, e.values)
     thermalInfo.value = { season: e.season, time: e.time, station: e.station }
     thermal.value = 'ready'
@@ -261,8 +264,9 @@ export const useAreaStore = defineStore('area', () => {
     }
   }
 
-  /** Back to the season and time on screen: the streets keep their colours. */
+  /** Back to the season and time on screen: the streets keep their colours. Try again asks for the failed one. */
   function keepShownWindow(message = '') {
+    failedWindow.value = message ? { ...thermalWindow.value } : null
     thermal.value = 'ready'
     thermalError.value = message
     thermalWindow.value = { season: thermalInfo.value.season, time: thermalInfo.value.time }
@@ -289,6 +293,17 @@ export const useAreaStore = defineStore('area', () => {
     }
   }
 
+  /** Thermal comfort failed, whichever way: on loading (only thermal is asked again), or for another season or time
+   *  (that one is asked again). */
+  const canRetryThermal = computed(() => thermal.value === 'error' || !!failedWindow.value)
+  function retryThermalFailure() {
+    if (thermal.value === 'error') return retryThermal()
+    if (!failedWindow.value) return undefined
+    thermalWindow.value = failedWindow.value
+    failedWindow.value = null
+    return reloadThermal()
+  }
+
   /** Season chips and time slider. Before analysis this only records the choice: Analyse uses it.
    *  On a loaded area it asks for thermal again, after a moment, so arrow-key steps ask only once. */
   function setThermalWindow(change) {
@@ -296,6 +311,7 @@ export const useAreaStore = defineStore('area', () => {
     thermalWindow.value = { ...thermalWindow.value, ...change }
     if (thermal.value !== 'ready') return
     thermalError.value = ''
+    failedWindow.value = null
     clearTimeout(windowTimer)
     windowTimer = setTimeout(() => {
       const { season, time } = thermalWindow.value
@@ -308,6 +324,7 @@ export const useAreaStore = defineStore('area', () => {
     clearTimeout(layerTimer)
     thermal.value = 'idle'
     thermalError.value = ''
+    failedWindow.value = null
     thermalInfo.value = null
     switching.value = false
   }
@@ -499,7 +516,7 @@ export const useAreaStore = defineStore('area', () => {
     load, progress, loadError, segments, selectedId, selectedPoint, selected, counts,
     thermal, thermalError, thermalInfo, thermalWindow, windowActive, setThermalWindow, layer, setLayer, needs, mapLayer, rated,
     busy, legendReady, applySenses, sensesFinished,
-    startLoad, retryLoad, retryThermal, cancelLoad, select, clearSelection, cameFrom, zoomToSelected, goNearby, goBack,
+    startLoad, retryLoad, retryThermal, canRetryThermal, retryThermalFailure, cancelLoad, select, clearSelection, cameFrom, zoomToSelected, goNearby, goBack,
     placeFilter, visibleSegments, setPlaceFilter,
     suggestions, markers, markerKind, markersCollapsed, seenIds, selectMarker, showChatResults, clearChatResults,
   }

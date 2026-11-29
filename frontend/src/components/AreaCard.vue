@@ -151,7 +151,7 @@ onMounted(() => { if (area.byKeyboard && area.step === 'analysed') titleEl.value
         Predictions, not reasons.
       </p>
       <div class="buttons">
-        <button v-if="area.thermal === 'error'" type="button" class="btn btn-primary" @click="area.retryThermal()">
+        <button v-if="area.canRetryThermal" type="button" class="btn btn-primary" data-testid="thermal-retry" @click="area.retryThermalFailure()">
           Try again
         </button>
         <button type="button" class="btn" aria-haspopup="dialog" @click="report.openReport()">
