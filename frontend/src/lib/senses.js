@@ -60,6 +60,17 @@ export function bySense(elements) {
     .map(([sense, list]) => ({ sense, name: senseName(sense), elements: list }))
 }
 
+/**
+ * Each element in one list at most (Elena, 2026-11-29): one that might both bother and feel good is in neither. The
+ * server already leaves out "both"; this also covers ratings kept from before and places whose photos disagree.
+ * @returns {{ bothers: object[], feelsGood: object[] }}
+ */
+export function oneList(bothers = [], feelsGood = []) {
+  const bad = new Set(bothers.map((e) => e.code))
+  const good = new Set(feelsGood.map((e) => e.code))
+  return { bothers: bothers.filter((e) => !good.has(e.code)), feelsGood: feelsGood.filter((e) => !bad.has(e.code)) }
+}
+
 /** The elements named in enough of the photos (brief §4): the one photo, both of two, at least 2 of 3. */
 function shared(lists) {
   const need = lists.length === 1 ? 1 : 2
@@ -90,10 +101,9 @@ export function combinePlace(photos, ratingOf) {
   // The photo the card opens on: the closest to the median, then the most recent.
   const rep = [...rated].sort((a, b) => Math.abs(a.comfort - comfort) - Math.abs(b.comfort - comfort)
     || String(photos[b.i].date ?? '').localeCompare(String(photos[a.i].date ?? '')))[0]
-  const bothers = shared(rated.map((r) => r.bothers))
+  const { bothers, feelsGood } = oneList(shared(rated.map((r) => r.bothers)), shared(rated.map((r) => r.feels_good)))
   return {
-    status: 'rated', comfort, level: comfortLevel(comfort), anchors: rated[0].anchors, bothers,
-    feelsGood: shared(rated.map((r) => r.feels_good)),
+    status: 'rated', comfort, level: comfortLevel(comfort), anchors: rated[0].anchors, bothers, feelsGood,
     // The element codes in enough of the photos (the same rule), for the chat's filters and explanations.
     listed: shared(rated.map((r) => (r.listed ?? []).map((code) => ({ code })))).map((e) => e.code),
     rep: rep.i, reason: rep.reason, ...counts,

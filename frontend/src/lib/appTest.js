@@ -1,6 +1,6 @@
 // The in-app test (D197; docs/decisions.md 2026-11-28), pure parts: the survey's wording, the app's estimate as it is
 // shown, and the answer as it is saved. Exploratory and separate from the survey study.
-import { comfortLevel } from './senses.js'
+import { comfortLevel, oneList } from './senses.js'
 
 /** The survey's own words (thesis codebook 2026-11-12, form v9), word for word. */
 export const SCENARIO = 'Imagine walking through this place as it is in the photo, at that time of day and in the weather you see.'
@@ -31,11 +31,12 @@ const isScore = (v) => Number.isInteger(v) && v >= 1 && v <= 5
  */
 export function estimateOf(result, stamp, profileVersion) {
   if (!result || !isScore(result.comfort) || !stamp?.commit) return null
+  const lists = oneList(result.bothers ?? [], result.feels_good ?? []) // as shown: each element in one list at most
   return {
     comfort: result.comfort,
     level: comfortLevel(result.comfort),
-    bothers: (result.bothers ?? []).map((e) => e.code),
-    feels_good: (result.feels_good ?? []).map((e) => e.code),
+    bothers: lists.bothers.map((e) => e.code),
+    feels_good: lists.feelsGood.map((e) => e.code),
     model: stamp.model ?? result.model ?? '',
     commit: stamp.commit,
     prompt: stamp.prompt ?? '',

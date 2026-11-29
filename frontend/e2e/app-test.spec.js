@@ -33,8 +33,10 @@ async function mockAppTest(page, { session = null } = {}) {
     const lines = body.photos.map((p, i) => (i === 2
       ? { type: 'photo', id: p.id, heading: p.heading, status: 'failed', error: 'x' }
       : { type: 'photo', id: p.id, heading: p.heading, status: 'ok', stamp: { listed: [], model: 'test', commit: 'ed963d2', prompt: 'p3' },
-          result: { comfort: i === 0 ? 2 : 4, anchors: ['a', 'b'], bothers: [el('traffic_trams', 'Traffic, trams', 'hearing')],
-            feels_good: [el('greenery_trees', 'Greenery, trees', 'sight')], reason: 'r', model: 'test', personal: true } }))
+          result: { comfort: i === 0 ? 2 : 4, anchors: ['a', 'b'],
+            // Crowds in both lists (a rating kept from before 2026-11-29): shown in neither.
+            bothers: [el('traffic_trams', 'Traffic, trams', 'hearing'), el('crowds', 'Crowds', 'proximity')],
+            feels_good: [el('greenery_trees', 'Greenery, trees', 'sight'), el('crowds', 'Crowds', 'proximity')], reason: 'r', model: 'test', personal: true } }))
     await route.fulfill({ contentType: 'application/x-ndjson', body: lines.map((l) => JSON.stringify(l)).join('\n') + '\n' })
   })
   await page.route('**/api/photo/**', (route) => route.fulfill({ contentType: 'image/png', body: PHOTO }))
@@ -111,6 +113,7 @@ test.describe('the app test', () => {
     await expect(estimate).toContainText('Traffic, trams')
     await expect(estimate).toContainText('Greenery, trees')
     await expect(estimate).toContainText('A prediction, not a reason.')
+    await expect(estimate).not.toContainText('Crowds') // in both lists, so in neither
     await expect(page.locator('.scenario')).toHaveText('Imagine walking through this place as it is in the photo, at that time of day and in the weather you see.')
     await expect(page.getByRole('heading', { name: 'How sensory-comfortable would you be walking through here?' })).toBeVisible()
     await expect(page.getByText('1 = Not at all, too much for my senses, 5 = Very much')).toBeVisible()

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bySense, combinePlace, comfortLabel, comfortLevel, elementLabel, hardShare, moneyLine, pickWays, overallMarkers, runStatusLine, sensesMarkers, sensesVerdict, withSenses } from './senses.js'
+import { bySense, combinePlace, oneList, comfortLabel, comfortLevel, elementLabel, hardShare, moneyLine, pickWays, overallMarkers, runStatusLine, sensesMarkers, sensesVerdict, withSenses } from './senses.js'
 
 const anchors = ['not at all, too much for my senses', 'very much']
 const el = (code) => ({ code, n: 1, en: code, it: code, icon_key: 'sight', also: [] })
@@ -177,4 +177,13 @@ it('adds the Street View images to the cost counter: those the model got and tho
   expect(moneyLine({ costUsd: 0.05 }, 0)).toBe('$0.0500 model')
   expect(moneyLine({ costUsd: 0.05, imageUsd: 0.7 }, 20)).toBe('$0.0500 model · $0.840 Street View (120 images)')
   expect(moneyLine({ costUsd: 0, imageUsd: 0 }, 1)).toBe('$0.0000 model · $0.007 Street View (1 image)')
+})
+
+describe('oneList', () => {
+  it('keeps each element in one list at most: one in both is in neither', () => {
+    const e = (code) => ({ code })
+    expect(oneList([e('crowds'), e('traffic_trams')], [e('crowds'), e('shade')]))
+      .toEqual({ bothers: [e('traffic_trams')], feelsGood: [e('shade')] })
+    expect(oneList()).toEqual({ bothers: [], feelsGood: [] })
+  })
 })

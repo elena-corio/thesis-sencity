@@ -430,9 +430,10 @@ def test_a_new_photo_takes_the_presence_call_then_the_rating_call_on_its_list(ca
     ok = photo_events(events, "ok")[0]["result"]
     assert ok["comfort"] == 4
     assert ok["listed"] == SEEN
-    assert [e["code"] for e in ok["bothers"]] == ["greenery_trees", "traffic_trams"]  # "both" is in both lists
-    assert [e["code"] for e in ok["feels_good"]] == ["greenery_trees", "shade"]
-    assert ok["bothers"][1] == {"code": "traffic_trams", "n": 5, "en": "Traffic, trams", "it": "Traffico, tram",
+    # "both" is in neither list: each element in one list at most (2026-11-29).
+    assert [e["code"] for e in ok["bothers"]] == ["traffic_trams"]
+    assert [e["code"] for e in ok["feels_good"]] == ["shade"]
+    assert ok["bothers"][0] == {"code": "traffic_trams", "n": 5, "en": "Traffic, trams", "it": "Traffico, tram",
                                 "icon_key": "hearing", "also": []}
     assert ok["cost_usd"] == pytest.approx(0.0005)  # both calls
     assert ok["commit"] == load_export().commit and ok["prompt"] == senses_mod.PROMPT_VERSION  # what it was made from
