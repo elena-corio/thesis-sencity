@@ -2,6 +2,10 @@
 
 One entry per decision, newest at the top. **(proposed)** marks a choice Claude made where the brief leaves it open; it stands until Elena confirms or changes it. **(accepted)** means Elena confirmed it.
 
+## 2026-11-29 – "Print report" on the route card too (accepted; choice proposed)
+**Decision (Elena).** Either add the print button to the route card too, or remove it from the area card, and call it "Print report", since it prints the whole report.
+**Proposed (Claude).** Both cards keep a button, named "Print report" (was "Print area report" on the area card): the report is the same from either, with the profile, the area and the routes, as from the print icon and the account menu. Keeping it on both is the simpler change for people already used to it on the area card.
+
 ## 2026-11-29 – One slow photo lookup no longer stops the area (proposed)
 **Context.** After the memory fix the app loaded, then stopped loading in any layer, and went on again after a while. The streets came from the local copy in 0.1 s; Mapillary answered in 4–18 s per street that day (normally about 0.4 s), and one answer slower than its 20 s limit ended the whole area or route.
 **Proposed (Claude).** A photo lookup that fails (timeout, dropped connection) is asked once more. If it fails again, that street is left out and the others go on; at the end the app says "N of M streets have no photos yet: the street photos (Mapillary) are slow right now. Try again to load the rest.", and Try again looks up only those (the found photos are kept, as before). For areas and routes alike. A Mapillary setup error (no token) still stops at once.
