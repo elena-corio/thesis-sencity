@@ -125,6 +125,8 @@ def run_area(lat: float, lon: float, radius: int, cfg: dict, key: str | None = N
     footprints = parse_buildings(data, proj, 0)
     ways, node_xy, areas, _dropped = parse(data, proj, cfg)
     segments = build_segments(ways, node_xy, areas, area_poly, cfg, footprints, {})
+    del data, ways, node_xy, areas  # the raw streets are not needed once cut into segments
+    osm_local.release_memory()
     indoor = prep(footprints.buffer(-cfg["selection"]["indoor_building_inset_m"])) if footprints is not None else None
 
     found: dict = (steps.load(where, key, "photos") if key else None) or {}

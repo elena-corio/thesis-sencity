@@ -136,6 +136,8 @@ osm_local:
                                        # metres), so --limit 16 covers the inner districts (2026-11-28: the box's middle
                                        # lies north-east of the old town, and --limit 12 missed Karlsplatz and the west)
   tile_deg: 0.03             # about 2 x 3 km: a circle or a route touches only a few
+  pack_tile_deg: 0.01        # the pack's tiles, about 0.7 x 1.1 km: a request reads less (2026-11-29: whole 2 x 3 km
+                             # tiles took Render's 512 MB server out of memory). Must divide tile_deg
   pause_s: 3                 # between tiles, to be gentle with the public server
   timeout_s: 180
 

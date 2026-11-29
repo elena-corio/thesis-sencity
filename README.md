@@ -85,7 +85,7 @@ Example of the paid check, after reading the estimate:
 ### `tool.osm_local`: a local copy of Vienna's streets
 
 The API reads Vienna's streets, paths, parks, squares and buildings from `backend/tool/data/osm_vienna.zip` (committed,
-about 42 MB, all 112 tiles), so a new area or route does not wait for the public Overpass server, on your computer and on
+about 46 MB, all of Vienna), so a new area or route does not wait for the public Overpass server, on your computer and on
 Render alike. Outside Vienna it asks Overpass as before. Settings are in `osm_local` in `config/tool.yaml`.
 
 To refresh it with newer OpenStreetMap data, download the tiles into `runs/osm/vienna/` (not committed, about 300 MB;
@@ -98,7 +98,7 @@ free, one to two hours, the centre first, with a pause between tiles; it resumes
 ../.venv/Scripts/python -m tool.osm_local --pack      # pack runs/osm/vienna/ into backend/tool/data/osm_vienna.zip
 ```
 
-`--pack` keeps only what the app reads (the tags in the `osm` tag lists, plus `name`, `area`, `building`; node ids on
+`--pack` cuts the tiles finer for the pack (`osm_local.pack_tile_deg`, about 0.7 × 1.1 km, so a request holds less in memory) and keeps only what the app reads (the tags in the `osm` tag lists, plus `name`, `area`, `building`; node ids on
 streets, parks and squares), so pack again after changing those lists. A tile missing from the pack is read from
 `runs/osm/vienna/` if it is there. No photos are looked up and nothing is rated.
 
@@ -338,6 +338,10 @@ invite-only mode), counted against `streetview.daily_image_cap`.
 
 Later deploys: Manual Deploy > Deploy latest commit (`autoDeploy` is off). The start command runs `python -m app.db
 migrate` first, so new tables (the app test's) are created in the Render database on the first start.
+
+**Memory.** The Starter server has 512 MB. `MALLOC_ARENA_MAX=2` (in render.yaml; add it under Environment if the
+service was created before) keeps Python's freed memory from piling up. If Render reports "exceeded memory limit" again,
+move to Standard (2 GB).
 
 **Vienna's streets on Render.** They come with the deploy (`backend/tool/data/osm_vienna.zip`), so nothing needs to be
 downloaded there. Each new area logs where its streets came from: `area streets: local copy, 0.3 s` or
