@@ -1,7 +1,7 @@
 <script setup>
 // "This area" (board Flow 4), once the area is analysed: "<n> street stretches … hard x%" as on a route row, the
 // stretches of the selected layer as one bar by street length, the legend straight under it: the key (Senses, Overall) or
-// the full thermal legend (Thermal), places by type and Print area report (the report, ReportView). Designed, not built yet: the
+// the full thermal legend (Thermal), places by type and Print report (the whole report, ReportView: profile, area, routes). Designed, not built yet: the
 // title "This area, for you", "Why hard" and the "Area ready" banner (docs/decisions.md). On a phone it is in the Results tab of the sheet. When the left
 // panel gives way (below 1200 px), the card carries the area inputs (one row with Change), the layer
 // choice and season and time (`controls`). Change in the inputs clears the area (no "Change area" here).
@@ -155,7 +155,7 @@ onMounted(() => { if (area.byKeyboard && area.step === 'analysed') titleEl.value
           Try again
         </button>
         <button type="button" class="btn" aria-haspopup="dialog" @click="report.openReport()">
-          <AppIcon name="print" /> Print area report
+          <AppIcon name="print" /> Print report
         </button>
       </div>
     </template>

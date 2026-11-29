@@ -153,7 +153,7 @@ const onPick = (place) => mapRef.value?.flyToPlace(place)
 
     <!-- About and how to use: from "?", the account menu and every "How this works" link. -->
     <AboutDialog v-if="help.aboutOpen" :phone="phone" />
-    <!-- The printable report: from the print icon, the account menu and Print area report. -->
+    <!-- The printable report: from the print icon, the account menu and Print report on the area and route cards. -->
     <ReportView v-if="report.open" />
   </div>
 </template>

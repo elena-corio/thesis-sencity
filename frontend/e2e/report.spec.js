@@ -79,6 +79,12 @@ test.describe('the printable report', () => {
       await page.mouse.click(b.x, b.y)
       await page.getByRole('button', { name: 'Analyse the routes' }).click()
       await expect(page.locator('[data-panel="route-card"]')).toContainText('Which way feels better?', { timeout: 20_000 })
+      // The route card prints the whole report too (2026-11-29), as the area card does.
+      await page.locator('[data-panel="route-card"]').getByRole('button', { name: 'Print report' }).click()
+      await expect(report(page)).toBeVisible()
+      await expect(report(page).getByTestId('report-route-map').locator('img')).toBeVisible({ timeout: 20_000 }) // its map drawn and put away
+      await page.keyboard.press('Escape')
+      await expect(report(page)).toHaveCount(0)
       await page.getByRole('navigation', { name: 'Views' }).getByRole('link', { name: 'Area' }).click()
       await chooseLayer(page, 'overall')
       await analyseCentre(page)

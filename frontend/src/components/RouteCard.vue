@@ -7,6 +7,7 @@ import { formatKm } from '../lib/routes.js'
 import { SHOW_COST, predictionLabel, hardShare, moneyLine } from '../lib/senses.js'
 import { overallShares, sharesText } from '../lib/overall.js'
 import { routeCoverage, routeVerdict } from '../lib/report.js'
+import { useReportStore } from '../stores/report.js'
 import { useRoutesStore } from '../stores/routes.js'
 import { useSensesStore } from '../stores/senses.js'
 import { useWalkStore } from '../stores/walk.js'
@@ -22,6 +23,8 @@ const props = defineProps({ phone: Boolean })
 const routes = useRoutesStore()
 const senses = useSensesStore()
 const walkStore = useWalkStore()
+// Print report (Elena, 2026-11-29): the whole report, as from the area card and the print icon.
+const report = useReportStore()
 const rating = computed(() => senses.routesProgress)
 const ratingShare = computed(() => (rating.value.total ? Math.round((100 * rating.value.done) / rating.value.total) : 0))
 const cancel = () => (senses.routesRating ? senses.stopHere('routes') : routes.cancel())
@@ -191,6 +194,11 @@ const profileStore = useProfileStore()
         <button type="button" class="btn btn-primary" :data-walk="walk.main" @click="walkStore.start(walk.main, $event.detail === 0)">Walk route {{ walk.main }}</button>
         <button v-if="walk.other" type="button" class="btn" :data-walk="walk.other" @click="walkStore.start(walk.other, $event.detail === 0)">Walk {{ walk.other }}</button>
       </div>
+      <div class="buttons">
+        <button type="button" class="btn print" aria-haspopup="dialog" data-testid="route-print" @click="report.openReport()">
+          <AppIcon name="print" /> Print report
+        </button>
+      </div>
     </template>
     <slot />
   </section>
@@ -256,6 +264,7 @@ const profileStore = useProfileStore()
 
 /* Board Routes 3: the main button takes the room, the other is as wide as its words. */
 .walk { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.print { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
 .walk .btn { min-height: var(--touch-phone); }
 .walk .btn-primary { flex: 1; font-weight: var(--fw-semibold); }
 .walk .btn:not(.btn-primary) { flex: none; font-size: var(--fs-sm); font-weight: var(--fw-regular); }
