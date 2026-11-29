@@ -61,6 +61,18 @@ export function answerOf({ photo, estimate, rating, reasonsRight, freeText, show
   }
 }
 
+/**
+ * How close the app's estimates were to the person's own ratings (the server's `accuracy`, worked out here when it is
+ * not available): the photos with both, the average gap in points, the share within 1 point.
+ * @param {Array<{ estimate: number | null, rating: number | null }>} pairs
+ */
+export function accuracyOf(pairs) {
+  const gaps = pairs.filter((p) => isScore(p.estimate) && isScore(p.rating)).map((p) => Math.abs(p.estimate - p.rating))
+  if (!gaps.length) return { n: 0, gap: null, within1: null }
+  const round2 = (x) => Math.round(x * 100) / 100
+  return { n: gaps.length, gap: round2(gaps.reduce((a, b) => a + b, 0) / gaps.length), within1: round2(gaps.filter((g) => g <= 1).length / gaps.length) }
+}
+
 /** Where to go on: the first photo, in the fixed order, without an answer yet (photos.length when all have one). */
 export function nextIndex(photos, answeredIds = []) {
   const done = new Set(answeredIds)

@@ -84,13 +84,13 @@ test.describe('your sensory profile', () => {
     expect((await page.evaluate(() => JSON.parse(localStorage.getItem('sencity-consent')))).agreed).toBeTruthy()
 
     const ob = page.locator('[data-panel="onboarding"]')
-    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 1 of 6')
+    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 1 of 10')
     await expect(ob).toContainText('Think of all eight senses') // part_a.json intro, word for word
     await expect(page.getByRole('navigation', { name: 'Views' })).toHaveCount(0) // full screen
     await ob.getByRole('button', { name: 'Next' }).click()
 
     // A11: required.
-    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 2 of 6')
+    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 2 of 10')
     await expect(ob.getByRole('heading', { level: 2 })).toHaveText('In general, how sensory-comfortable do you feel spending time in outdoor public spaces?')
     await ob.getByRole('button', { name: 'Next' }).click()
     await expect(ob.getByRole('alert')).toHaveText('Please choose an answer to go on.')
@@ -98,7 +98,7 @@ test.describe('your sensory profile', () => {
     await ob.getByRole('button', { name: 'Next' }).click()
 
     // A12: 10 rows with their sense icons; every row required. Leave halfway: the answers are kept.
-    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 3 of 6')
+    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 3 of 10')
     await expect(ob.locator('fieldset')).toHaveCount(10)
     await expect(ob.locator('fieldset .sense-icon')).toHaveCount(10)
     await expect(ob.locator('fieldset').first()).toContainText('Greenery, trees')
@@ -115,12 +115,12 @@ test.describe('your sensory profile', () => {
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-map-ready', 'true', { timeout: 30_000 })
     await page.getByRole('navigation', { name: 'Views' }).getByRole('link', { name: 'Profile' }).click()
-    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 3 of 6') // back where you left
+    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 3 of 10') // back where you left
     await expect(ob).toContainText('5 of 10 answered')
     await answerGrid(page, 'A12', DEV.answers.A12)
     await ob.getByRole('button', { name: 'Next' }).click()
 
-    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 4 of 6')
+    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 4 of 10')
     await answerGrid(page, 'A13', DEV.answers.A13)
     await ob.getByRole('button', { name: 'Back' }).click()
     await expect(ob).toContainText('10 of 10 answered')
@@ -128,12 +128,12 @@ test.describe('your sensory profile', () => {
     await ob.getByRole('button', { name: 'Next' }).click()
 
     // A16: optional.
-    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 5 of 6')
+    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 5 of 10')
     await ob.getByRole('textbox', { name: 'Is there anything else in public spaces that pleases or bothers your senses? (optional)' }).fill(DEV.answers.A16)
     await ob.getByRole('button', { name: 'Next' }).click()
 
     // Weather (Elena, 2026-11-15): hot, cold and windy weather on the Part A scale; local only.
-    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 6 of 6')
+    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 6 of 10')
     await expect(ob.getByRole('heading', { level: 2 })).toHaveText('Outdoors, how pleasant or unpleasant is this weather for you?')
     await expect(ob.locator('fieldset')).toHaveCount(3)
     // The progress bar: six segments on one line.
@@ -146,14 +146,14 @@ test.describe('your sensory profile', () => {
     await ob.getByRole('button', { name: 'Next' }).click()
     // Then the optional questions about new places (their own test is on a phone). Nothing is saved yet: going back
     // keeps every answer, and only the button after the last question saves the profile (Elena, 2026-11-21).
-    await expect(page.getByTestId('prepare-step')).toHaveText('Question 1 of 4 · optional')
+    await expect(page.getByTestId('prepare-step')).toHaveText('Step 7 of 10 · optional')
     expect(await saved(page)).toBe(null)
     await page.getByRole('button', { name: 'Back' }).click()
-    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 6 of 6')
+    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 6 of 10')
     await expect(page.locator('[data-row="weather-hot"] input[value="1"]')).toBeChecked()
     await ob.getByRole('button', { name: 'Next' }).click()
     for (let i = 1; i < 4; i++) await page.getByRole('button', { name: 'Next' }).click()
-    await expect(page.getByTestId('prepare-step')).toHaveText('Question 4 of 4 · optional')
+    await expect(page.getByTestId('prepare-step')).toHaveText('Step 10 of 10 · optional')
     expect(await saved(page)).toBe(null)
     await page.getByRole('button', { name: 'Save your profile' }).click()
 
@@ -290,7 +290,7 @@ test.describe('your sensory profile', () => {
     // Edit one answer: the onboarding opens at that question, with Cancel; Save changes after the last question.
     await summary.getByRole('button', { name: /^Edit: In general/ }).click()
     const ob = page.locator('[data-panel="onboarding"]')
-    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 2 of 6')
+    await expect(ob.getByTestId('onboarding-step')).toHaveText('Step 2 of 10')
     await expect(page.locator('[data-row="A11"] input[value="2"]')).toBeChecked()
     await choose(page, 'A11', 4)
     await expect(page.getByRole('button', { name: 'Save changes' })).toHaveCount(0) // not halfway
@@ -441,7 +441,7 @@ test.describe('your sensory profile', () => {
     // Delete my profile took the consent too: "Before you start" again, then the first step.
     await page.getByText('I have read this and agree').click()
     await page.getByRole('button', { name: 'Agree and start' }).click()
-    await expect(page.locator('[data-panel="onboarding"]').getByTestId('onboarding-step')).toHaveText('Step 1 of 6')
+    await expect(page.locator('[data-panel="onboarding"]').getByTestId('onboarding-step')).toHaveText('Step 1 of 10')
   })
 })
 
@@ -490,7 +490,7 @@ test.describe('your sensory profile on a phone', () => {
     const progress = page.getByRole('progressbar', { name: 'Your sensory profile' })
     // The steps: the intro, A11, A12, A13, A16 from part_a.json, and the app's own weather step. Nothing else.
     for (let i = 1; i <= 6; i++) {
-      await expect(step).toHaveText(`Step ${i} of 6`)
+      await expect(step).toHaveText(`Step ${i} of 10`)
       await expect(progress).toHaveAttribute('aria-valuenow', String(i))
       titles.push(await page.locator('[data-panel="onboarding"] h2').innerText())
       const rows = page.locator('[data-panel="onboarding"] [data-row]')
@@ -518,7 +518,7 @@ test.describe('your sensory profile on a phone', () => {
     // How you prepare for new places: optional, one question per screen, in the draft until the save at the end.
     const pstep = page.getByTestId('prepare-step')
     const tick = (code) => page.locator(`[data-option="${code}"]`).click()
-    await expect(pstep).toHaveText('Question 1 of 4 · optional')
+    await expect(pstep).toHaveText('Step 7 of 10 · optional')
     await expect(page.locator('[data-panel="prepare"] h2')).toHaveText("How comfortable do you feel going to a place you don't know?")
     await shot('11-prepare-q1')
     await choose(page, 'prepare-Q1', 2)
@@ -563,7 +563,7 @@ test.describe('your sensory profile on a phone', () => {
     expect(kept.answers.A16).toBe('')
     expect(Object.keys(kept.answers).sort()).toEqual(['A11', 'A12', 'A13', 'A16'])
     await page.getByRole('button', { name: 'Edit answers' }).click()
-    await expect(step).toHaveText('Step 2 of 6')
+    await expect(step).toHaveText('Step 2 of 10')
     await expect(page.getByRole('button', { name: 'Cancel' })).toBeVisible()
     await shot('9-edit')
     await page.getByRole('button', { name: 'Cancel' }).click()

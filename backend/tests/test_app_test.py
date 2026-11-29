@@ -114,7 +114,7 @@ def test_a_missing_rating_is_stored_as_missing_never_as_zero(client, cfg, with_p
 
 def test_what_is_saved_with_the_opt_in(client, cfg, with_profile):
     started = client.post("/api/app-test/start", json={"consent": True}).json()["session"]
-    assert started == {"finished": False, "answered": [], "rated": 0}
+    assert started == {"finished": False, "answered": [], "rated": 0, "accuracy": {"n": 0, "gap": None, "within1": None}}
     s = db.app_test_session("user_test")
     assert s["clerk_user_id"] == "user_test" and s["consented_at"] is not None
     assert s["photo_set"] == app_test_mod.photo_set(cfg) and s["app_version"]
@@ -132,7 +132,17 @@ def test_what_is_saved_with_the_opt_in(client, cfg, with_profile):
     assert client.post("/api/app-test/answer", json=answer(cfg, 0, rating=5)).status_code == 200
     assert [r["rating"] for r in saved_rows()] == [5]
     done = client.post("/api/app-test/finish").json()["session"]
-    assert done == {"finished": True, "answered": [cfg["photos"][0]["id"]], "rated": 1}
+    assert done == {"finished": True, "answered": [cfg["photos"][0]["id"]], "rated": 1,
+                    "accuracy": {"n": 1, "gap": 3.0, "within1": 0.0}}  # the app said 2, the person 5
+
+
+def test_accuracy_counts_only_photos_with_an_estimate_and_a_rating():
+    from app.main import app_test_accuracy
+    est = lambda c: {**ESTIMATE, "comfort": c}
+    rows = [{"rating": 4, "estimate": est(4)}, {"rating": 2, "estimate": est(4)}, {"rating": 3, "estimate": est(2)},
+            {"rating": None, "estimate": est(1)}, {"rating": 5, "estimate": None}]
+    assert app_test_accuracy(rows) == {"n": 3, "gap": 1.0, "within1": 0.67}
+    assert app_test_accuracy([]) == {"n": 0, "gap": None, "within1": None}
 
 
 def test_no_estimate_means_no_reasons_answer(client, cfg, with_profile):

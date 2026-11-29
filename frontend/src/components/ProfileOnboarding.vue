@@ -6,7 +6,7 @@ import { AUTH_ON } from '../lib/auth.js'
 // as you go, so going back or leaving halfway loses nothing. After the Weather step come the optional questions about new
 // places (PrepareOnboarding), and only the last of those saves the profile (Elena, 2026-11-21). Editing a saved profile
 // uses the same screens, with Cancel, and the same one save at the end.
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import config from '../config.js'
 import { A16_MAX, answered, gridRows } from '../lib/profile.js'
@@ -16,6 +16,8 @@ import { rowText, textOf } from '../lib/questions.js'
 import { useProfileStore } from '../stores/profile.js'
 import { useAppTestStore } from '../stores/appTest.js'
 import AppLogo from './AppLogo.vue'
+import FlowProgress from './FlowProgress.vue'
+import { useOnboardingFlow } from '../onboardingFlow.js'
 import ScoreChoice from './ScoreChoice.vue'
 
 const props = defineProps({ phone: Boolean })
@@ -36,6 +38,10 @@ const t = (field, fallback) => textOf(survey.value, code.value, field, fallback,
 const row = (r) => rowText(survey.value, code.value, r.code, r[lang], lang)
 const q = computed(() => survey.value.questions.find((x) => x.code === code.value) ?? null)
 const editing = computed(() => !!draft.value?.editing)
+// One bar through the whole onboarding, the test's photos included for a new profile (onboardingFlow.js).
+const appTest = useAppTestStore()
+onMounted(() => appTest.ensureLoaded())
+const flow = useOnboardingFlow(() => !editing.value && appTest.available && !appTest.started)
 
 const rows = computed(() => (q.value?.type === 'grid_1_5' ? gridRows(survey.value, code.value) : []))
 const answeredRows = computed(() => rows.value.filter((r) => Number.isInteger(draft.value.answers[code.value]?.[r.code])).length)
@@ -71,8 +77,7 @@ async function next() {
   }
   // The last shown step with no question about new places after it (all hidden in the layout): the one save is here.
   if (step.value + 1 >= store.steps.length) {
-    const isNew = !editing.value
-    if (await store.finish() && isNew) await useAppTestStore().offerAfterProfile(router)
+    await appTest.saveProfileThenTest(() => store.finish(), router, !editing.value)
     return
   }
   store.setStep(step.value + 1)
@@ -100,14 +105,7 @@ function cancelEdit() {
     </header>
 
     <div v-if="survey && draft" class="body">
-      <div class="progress-row">
-        <span v-if="!phone" class="progress-title">Your sensory profile</span>
-        <span class="step" data-testid="onboarding-step">Step {{ step + 1 }} of {{ steps.length }}</span>
-      </div>
-      <div class="progress" role="progressbar" :aria-valuemin="1" :aria-valuemax="steps.length" :aria-valuenow="step + 1"
-           :aria-valuetext="`Step ${step + 1} of ${steps.length}`" aria-label="Your sensory profile">
-        <span v-for="(s, i) in steps" :key="s" class="seg" :class="{ on: i <= step }" />
-      </div>
+      <FlowProgress title="Your sensory profile" :position="step" :total="flow.total.value" :phone="phone" />
 
       <section ref="card" class="card panel" :aria-labelledby="`q-${code}`">
         <template v-if="code === 'intro'">
@@ -180,11 +178,6 @@ p, h2 { margin: 0; }
 .link { border: 0; background: none; padding: var(--space-2); color: var(--text-2); text-decoration: underline; }
 
 .body { width: min(100%, var(--onboarding-w)); container: onboarding / inline-size; margin-top: var(--space-5); }
-.progress-row { display: flex; justify-content: space-between; font-weight: var(--fw-semibold); color: var(--text-2); }
-.progress-row .step { margin-left: auto; }
-.progress { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-1); margin: var(--space-2) 0 var(--space-4); }
-.seg { height: var(--progress-h); border-radius: var(--radius-pill); background: var(--line); }
-.seg.on { background: var(--text-muted); }
 
 .card { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
 h2 { font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: 1.3; }

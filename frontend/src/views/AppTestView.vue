@@ -6,12 +6,17 @@
 // 2. one screen per photo, the same photos in the same order for everyone: the survey's scenario line and the photo;
 //    the app's estimate for you (1–5 and what may bother / what may please, the map's own personal prediction); then
 //    your rating, B1 in the survey's exact words and scale; then "Were the reasons right for you?" and a short text.
-// 3. the end: thanks, and how many places you rated.
+// 3. after the last photo, your profile, with thanks and how close the app's estimates were (Elena, 2026-11-29); the
+//    end screen here only for a finished test opened again.
+// From the profile questions (?from=profile) the onboarding's bar goes on through the intro and the photos
+// (onboardingFlow.js), never starting again at 1.
 // The estimate comes before your rating on purpose (the test asks whether it is useful); this can pull ratings towards
 // it, which the thesis log records as a limitation (D197). Never "persona": "the app's estimate", "your profile".
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppLogo from '../components/AppLogo.vue'
+import FlowProgress from '../components/FlowProgress.vue'
+import { useOnboardingFlow } from '../onboardingFlow.js'
 import ScoreChoice from '../components/ScoreChoice.vue'
 import SenseItem from '../components/SenseItem.vue'
 import { useMedia } from '../composables.js'
@@ -30,6 +35,10 @@ const entry = route.query.from === 'profile' ? 'profile' : 'later'
 const store = useAppTestStore()
 const profile = useProfileStore()
 const phone = useMedia('(max-width: 767px)')
+// The onboarding's bar, when the test follows the profile questions (their count needs the survey).
+const flow = useOnboardingFlow(() => entry === 'profile')
+const inFlow = computed(() => flow.testIncluded.value && !!profile.survey)
+const testTitle = computed(() => `Rate ${total.value} places`)
 const page = ref(null)
 
 const ticked = ref(false)
@@ -54,6 +63,7 @@ const comfortWords = (n) => (n === 1 ? B1.ends[0] : n === 5 ? B1.ends[1] : confi
 
 onMounted(async () => {
   if (AUTH_ON && (await profile.syncAccount()) === 'notice') return router.replace({ name: 'welcome', query: { notice: '1' } })
+  if (entry === 'profile') profile.ensureSurvey()
   await store.load()
   ready.value = true
   // Agreed before and coming back: the estimates are needed again.
@@ -93,8 +103,10 @@ async function next(skip = false) {
     return
   }
   busy.value = true
-  await store.submit({ rating: skip ? null : rating.value, reasonsRight: skip ? null : reasons.value, freeText: skip ? '' : text.value })
+  const ok = await store.submit({ rating: skip ? null : rating.value, reasonsRight: skip ? null : reasons.value, freeText: skip ? '' : text.value })
   busy.value = false
+  // The last photo: on to your profile, with how close the app's estimates were.
+  if (ok && store.atEnd) router.push({ path: '/profile', query: { tested: '1' } })
 }
 </script>
 
@@ -131,6 +143,8 @@ async function next(skip = false) {
 
     <!-- 1. Consent -->
     <section v-else-if="store.consent === 'unset'" class="card panel" aria-labelledby="t-consent" data-testid="app-test-consent">
+      <FlowProgress v-if="inFlow" :title="testTitle" :position="flow.testStart.value" :total="flow.total.value" :phone="phone"
+                    testid="app-test-step" />
       <h1 id="t-consent" tabindex="-1">Next: rate {{ total }} places</h1>
       <p>You will see {{ total }} places in Vienna, one at a time, about 10 minutes. For each one you first see the app's
         estimate for you, then you give your own rating.</p>
@@ -166,7 +180,9 @@ async function next(skip = false) {
         <h2 :id="`t-place-${p.order}`" tabindex="-1" data-testid="app-test-place">Place {{ store.index + 1 }} of {{ total }}</h2>
         <span v-if="!store.saving" class="muted">Not saved</span>
       </div>
-      <div class="progress" aria-hidden="true"><span v-for="(x, i) in store.photos" :key="x.id" class="seg" :class="{ on: i <= store.index }" /></div>
+      <FlowProgress v-if="inFlow" :title="testTitle" :position="flow.testStart.value + 1 + store.index" :total="flow.total.value"
+                    :phone="phone" testid="app-test-step" />
+      <div v-else class="progress" aria-hidden="true"><span v-for="(x, i) in store.photos" :key="x.id" class="seg" :class="{ on: i <= store.index }" /></div>
       <p class="scenario">{{ SCENARIO }}</p>
       <figure class="photo">
         <img v-if="photoUrl" :src="photoUrl" alt="The street photo of this place" width="640" height="640">
