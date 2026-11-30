@@ -350,11 +350,16 @@ the disk) are no longer needed; `rm -r runs/osm` in the Shell frees the space.
 
 **Exporting the app test from Render.** The database accepts no outside connections (`ipAllowList: []`). To export:
 1. Render > `sencity-db` > Info: copy the **External Database URL** (keep it out of chats and files).
-2. Render > `sencity-db` > Access Control: add your current IP address.
+2. Render > `sencity-db` > Networking (called Access Control before): under inbound IP restrictions, add your current
+   IPv4 address as `<ip>/32` (https://api.ipify.org shows it) and save. A VPN, iCloud Private Relay or a university or
+   office network can make Render see another address: turn it off, or use a phone hotspot and add that IP.
 3. On your computer, from `backend/`, with that URL for this one command:
    `DATABASE_URL="<external URL>" ../.venv/Scripts/python -m app.app_test_export` (Git Bash; in PowerShell set
    `$env:DATABASE_URL` first and remove it after). It writes `data/raw/app_test/app_test_<time>.csv` (gitignored).
-4. Remove your IP from Access Control again. (A blueprint sync may also reset the list to the file's empty one.)
+4. Remove your IP from Networking again. (A blueprint sync may also reset the list to the file's empty one.)
+
+To only check what is saved (counts, no answers), no IP is needed: Render > `sencity` (the web service) > Shell:
+`cd backend && python -c "from app import db; r=db.app_test_export(); print(len({x['session_id'] for x in r}), 'people,', len(r), 'answers,', sum(1 for x in r if x['rating'] is not None), 'rated,', len({x['session_id'] for x in r if x['finished_at']}), 'finished')"`
 
 **Checklist for the live app** (after each deploy that touches the app test):
 1. `<Render address>/api/health` answers `{"ok": true}`.
