@@ -2,6 +2,10 @@
 
 One entry per decision, newest at the top. **(proposed)** marks a choice Claude made where the brief leaves it open; it stands until Elena confirms or changes it. **(accepted)** means Elena confirmed it.
 
+## 2026-12-07 – An unexpected error on one photo no longer stops the rating (fix)
+**Context.** A rating stopped at "91 of 122" and the page kept waiting. The server's log showed an unhandled exception while the ratings were being sent: the stream broke off with no "error" or "done", so the page never knew. The type of the error is not known yet.
+**Fix (Claude).** Any unexpected error on one photo marks that photo "could not be rated" (with Retry), and the others go on. The log names the type of the error only.
+
 ## 2026-12-07 – Only the small text that is strictly necessary (accepted; the selection proposed)
 **Decision (Elena).** Remove all unnecessary small text, for example "Changes heat and cold", on every page and card; keep only what is strictly necessary. This replaces earlier entries and boards that ask for these lines.
 **Removed (Claude's selection).**
