@@ -58,7 +58,6 @@ test.describe('your sensory profile', () => {
     // 5b: no profile yet.
     const empty = page.locator('[data-panel="profile-empty"]')
     await expect(empty).toContainText('You don\'t have a profile yet')
-    await expect(empty).toContainText('Until then, the map shows general ratings, not personalised for you.')
     await page.screenshot({ path: 'e2e/screens/profile-empty-dark.png' })
     await empty.getByRole('button', { name: 'Create your profile' }).click()
 
@@ -138,7 +137,6 @@ test.describe('your sensory profile', () => {
     await expect(ob.locator('fieldset')).toHaveCount(3)
     // The progress bar: six segments on one line.
     expect(new Set(await ob.locator('.progress .seg').evaluateAll((s) => s.map((e) => Math.round(e.getBoundingClientRect().top)))).size).toBe(1)
-    await expect(ob).toContainText('It is not sent to the model.')
     await choose(page, 'weather-hot', 1)
     await choose(page, 'weather-cold', 3)
     await choose(page, 'weather-wind', 2)
@@ -173,10 +171,7 @@ test.describe('your sensory profile', () => {
     // "Temperature that feels comfortable to you", under the overall comfort: hot 1 moves the heat limits down 3 °C.
     const tc = summary.getByTestId('thermal-comfort')
     expect(await summary.getByTestId('overall-comfort').evaluate((el) => el.compareDocumentPosition(document.querySelector('[data-testid="thermal-comfort"]')) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy()
-    await expect(tc.getByTestId('thermal-summary')).toHaveText('Comfortable for you: about 9 to 23 °C (feels like). Standard: 9 to 26 °C.')
-    // "Standard: 9 to 26 °C." on its own line, under the person's range.
-    const [mineLine, stdLine] = await Promise.all([tc.getByTestId('thermal-summary').locator('span').first().boundingBox(), tc.getByTestId('thermal-summary').locator('.standard').boundingBox()])
-    expect(stdLine.y).toBeGreaterThan(mineLine.y + mineLine.height - 1)
+    await expect(tc.getByTestId('thermal-summary')).toHaveText('Comfortable for you: about 9 to 23 °C (feels like).')
     await expect(tc.locator('[data-tick]')).toHaveCount(4)
     const hot = tc.locator('[data-handle="heat"]')
     await expect(hot).toHaveAttribute('aria-valuenow', '23')
@@ -384,7 +379,7 @@ test.describe('your sensory profile', () => {
     await analyseCentre(page)
     const foot = page.getByTestId('senses-foot')
     await expect(foot).toContainText('General prediction: not personalised yet')
-    await expect(foot.getByTestId('not-personalised')).toContainText('Ratings for a general visitor.')
+    await expect(foot.getByTestId('not-personalised')).toContainText('Create your profile')
     expect(bodies[0].profile).toBeUndefined() // V0: nothing about you is sent
 
     // Load a profile (dev): what is open is rated again, with your answers and language in the request (not the text).

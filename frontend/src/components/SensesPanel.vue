@@ -53,7 +53,7 @@ const rated = computed(() => run.value.status !== 'idle' && run.value.status !==
 
     <div v-else-if="run.status === 'paused'" class="ask" role="group" aria-label="More photos to rate" data-testid="senses-ask">
       <p><strong>{{ run.remaining }} more {{ run.remaining === 1 ? 'photo' : 'photos' }} to rate.</strong></p>
-      <p class="muted small">
+      <p v-if="SHOW_COST" class="muted small">
         About ${{ run.estimateUsd.toFixed(2) }} for the model; the photos are free. The nearest places are rated already.
       </p>
       <div class="buttons">
@@ -64,7 +64,6 @@ const rated = computed(() => run.value.status !== 'idle' && run.value.status !==
 
     <div v-else-if="run.status === 'stopped'" class="ask" role="group" aria-label="Rating stopped" data-testid="senses-stopped">
       <p><strong>Rating stopped at {{ progress.done }} of {{ progress.total }} places.</strong></p>
-      <p class="muted small">What is rated stays on the map.</p>
       <div class="buttons"><button type="button" class="btn" @click="senses.continueRating(scope)">Continue</button></div>
     </div>
 

@@ -15,7 +15,7 @@ const after = computed(() => (profile.hasPendingConsent() ? '/profile' : '/area'
   <main class="sign-in" data-panel="sign-in">
     <RouterLink to="/welcome" class="home" aria-label="SenCity, back to the welcome page"><AppLogo class="logo" /></RouterLink>
     <SignIn path="/sign-in" routing="path" :with-sign-up="true" :fallback-redirect-url="after" :sign-up-fallback-redirect-url="after" />
-    <p class="foot">No password: you get a code by email. <RouterLink to="/welcome">Back</RouterLink></p>
+    <p class="foot"><RouterLink to="/welcome">Back</RouterLink></p>
   </main>
 </template>
 

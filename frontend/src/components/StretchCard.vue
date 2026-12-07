@@ -1,6 +1,6 @@
 <script setup>
 // A selected stretch (board Routes 4): the same card as a place on the map (brief §3 "one card pattern"),
-// with the route bar above it and coverage and previous / next below. Arrow keys step along the route.
+// with the route bar above it and previous / next below. Arrow keys step along the route.
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { formatKm, stretchFeature, stretchLine } from '../lib/routes.js'
 import { useRoutesStore } from '../stores/routes.js'
@@ -31,12 +31,6 @@ const source = computed(() => ({
   enlarge: (keyboard) => walk.start(route.value.id, keyboard, { index: stretch.value.index, autoplay: false, backTo: 'stretch' }),
 }))
 
-const coverage = computed(() => {
-  const f = feature.value.properties
-  const n = f.photos?.length ?? 0
-  return n ? `Based on ${n} photo${n > 1 ? 's' : ''} along this stretch.` : 'No photo along this stretch.'
-})
-
 function onKey(e) {
   if (e.defaultPrevented || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return
   if (e.target.closest?.('input, select')) return
@@ -57,7 +51,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <RouteBar :route="route" />
     </template>
     <template #foot>
-      <p class="coverage">{{ coverage }}</p>
       <!-- Stays in view while the card scrolls on a short screen. -->
       <div class="steps">
         <button type="button" class="btn" aria-label="Previous stretch" :disabled="stretch.index === 0" @click="routes.stepStretch(-1)">
@@ -75,7 +68,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 <style scoped>
 .where { display: flex; justify-content: space-between; gap: var(--space-3); margin: var(--space-1) 0 0; font-size: var(--fs-sm); }
 .muted { color: var(--text-2); }
-.coverage { margin: var(--space-3) 0 0; font-size: var(--fs-sm); color: var(--text-2); }
 .steps {
   position: sticky; bottom: calc(-1 * var(--space-5)); z-index: 1;
   display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2);

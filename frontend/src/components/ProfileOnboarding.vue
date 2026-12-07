@@ -1,5 +1,4 @@
 <script setup>
-import { AUTH_ON } from '../lib/auth.js'
 // The onboarding (boards 4, P4): Part A of the survey, one question group per screen: the eight-senses intro, A11,
 // A12, A13, A16 (part_a.json, in the app's language; no attention-check rows, no health or background questions).
 // A11 and every grid row are required, as in the survey; A16 is optional. Every answer is kept in a draft on this device
@@ -133,7 +132,6 @@ function cancelEdit() {
         <template v-else-if="code === 'weather'">
           <h2 :id="`q-${code}`" tabindex="-1">{{ t('title', WEATHER.title[lang]) }}</h2>
           <p class="help">{{ t('help', partAScale.help[lang]) }}</p>
-          <p class="help weather-note">{{ WEATHER.note[lang] }}</p>
           <div class="cols grid-cols" aria-hidden="true"><span v-for="v in 5" :key="v">{{ v }}</span></div>
           <ScoreChoice v-for="r in WEATHER.rows" :key="r.code" :name="`weather-${r.code}`" :label="row(r)" :icon="r.icon"
                        :words="partAScale.scale[lang]" :model-value="draft.weather?.[r.code] ?? null"
@@ -158,9 +156,6 @@ function cancelEdit() {
           <button type="button" class="btn btn-primary" :class="{ waiting: !done }" @click="next">Next</button>
         </footer>
       </section>
-
-      <p class="note">{{ AUTH_ON ? 'Your answers are saved in your account when you save your profile. For a rating they go to a model that keeps nothing.'
-        : 'Your answers stay on this device. They leave it only with a rating, to a model that keeps nothing.' }}</p>
     </div>
   </div>
 </template>
@@ -193,12 +188,10 @@ h2 label { cursor: text; }
 }
 .answer:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 .message { color: var(--hard-text); font-size: var(--fs-sm); }
-.weather-note { color: var(--text-muted); }
 .foot { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
 .count { flex: 1; text-align: center; color: var(--text-2); font-size: var(--fs-sm); }
 .btn:disabled { opacity: var(--inactive-opacity); }
 .btn-primary.waiting { opacity: var(--inactive-opacity); }
-.note { margin-top: var(--space-4); text-align: center; font-size: var(--fs-sm); color: var(--text-2); }
 
 @container onboarding (max-width: 560px) {
   .grid-cols { grid-template-columns: repeat(5, 1fr); }

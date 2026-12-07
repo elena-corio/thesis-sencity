@@ -29,14 +29,12 @@ test.describe('desktop', () => {
     await page.screenshot({ path: 'e2e/screens/routes/1-start-set.png' })
     expect(mock.requests).toHaveLength(0) // nothing is asked for one point
     await expect(analyseBtn(page)).toBeDisabled()
-    await expect(page.locator('[data-panel="layers"]')).toContainText('Walking routes up to about 1.5 km.')
 
     await page.mouse.click(b.x, b.y)
 
     // Both points set: Analyse is on the left, no card on the right, nothing asked for until Analyse.
     await expect(analyseBtn(page)).toBeEnabled()
     await expect(card(page)).toHaveCount(0)
-    await expect(page.locator('[data-panel="layers"]')).toContainText(/in a straight line, thermal for summer, 15:00\. Ready in a few minutes\./)
     await expect(page.getByTestId('route-end')).toBeVisible()
     await expect(page.getByText('Walk set.')).toBeVisible()
     await mapIdle(page)
@@ -449,7 +447,6 @@ test.describe('phone', () => {
     await page.screenshot({ path: 'e2e/screens/routes/P3-preview.png' })
     await analyse(page)
     await expect(card(page)).toContainText('Which way feels better?')
-    await expect(card(page)).toContainText('Tap a stretch')
     await mapIdle(page)
     await page.screenshot({ path: 'e2e/screens/routes/P3-result.png' })
     await sheet.getByRole('tab', { name: /^Settings/ }).click()

@@ -66,10 +66,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown,
   <div ref="menu" class="menu panel" role="dialog" aria-label="Your account" data-popover @keydown="onKey">
     <div class="head">
       <span class="avatar" aria-hidden="true"><AppIcon name="user" /></span>
-      <div>
-        <div class="name">Your account</div>
-        <div class="sub">Profile and settings</div>
-      </div>
+      <div class="name">Your account</div>
     </div>
     <div class="block">
       <div class="label">Appearance</div>
@@ -116,7 +113,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown,
   background: var(--btn-selected-bg); font-weight: var(--fw-semibold);
 }
 .name { font-weight: var(--fw-semibold); }
-.sub { font-size: var(--fs-sm); color: var(--text-2); }
 .block { padding: var(--space-4); }
 .block + .block { border-top: var(--hairline) solid var(--line); }
 .label {

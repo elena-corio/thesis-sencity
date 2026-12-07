@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { circleRing, destination, estimatePhotos, formatCoords, haversine, limitRadius, roundTo, worldMask } from './geo.js'
+import { circleRing, destination, formatCoords, haversine, limitRadius, roundTo, worldMask } from './geo.js'
 
 const LIMITS = { min: 50, max: 500, rounding: 10 }
 const STEPHANSPLATZ = { lat: 48.2085, lon: 16.3721 }
@@ -64,10 +64,6 @@ describe('circle polygons', () => {
 })
 
 describe('labels', () => {
-  it('estimates photos from the area, rounded to 10', () => {
-    expect(estimatePhotos(200, 1860)).toBe(230)
-    expect(estimatePhotos(50, 1860)).toBe(10)
-  })
   it('formats coordinates with hemispheres', () => {
     expect(formatCoords(STEPHANSPLATZ)).toBe('48.2085° N, 16.3721° E')
     expect(formatCoords({ lat: -33.8688, lon: -70.1 })).toBe('33.8688° S, 70.1000° W')

@@ -88,7 +88,7 @@ function key(side, e) {
       </div>
       <span class="end-label" aria-hidden="true" data-end="hot">{{ limitText(max) }} °C</span>
     </div>
-    <p id="thermal-comfort-summary" class="summary" aria-live="polite" data-testid="thermal-summary"><span>{{ lines[0] }}</span> <span class="standard">{{ lines[1] }}</span></p>
+    <p id="thermal-comfort-summary" class="summary" aria-live="polite" data-testid="thermal-summary">{{ lines[0] }}</p>
     <HowLink section="weather" />
   </div>
 </template>
@@ -125,5 +125,4 @@ p { margin: 0; }
 .bar-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .end-label { justify-self: center; margin-top: var(--space-2); font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .summary { font-size: var(--fs-sm); color: var(--text-2); margin-top: var(--space-2); }
-.summary .standard { display: block; } /* its own line (Elena, 2026-11-15) */
 </style>

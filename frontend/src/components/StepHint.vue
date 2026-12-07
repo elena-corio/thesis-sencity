@@ -21,19 +21,19 @@ const hint = computed(() => {
       return { strong: `Now ${verb.value.toLowerCase()} where you want to go,`, type: true, sub: routes.pointError }
     }
     if (routes.previewing) {
-      return { strong: 'Walk set.', rest: ' Analyse it to find the two ways', sub: props.phone ? '' : 'Esc to start again' }
+      return { strong: 'Walk set.', rest: ' Analyse it to find the two ways' }
     }
     return null
   }
   switch (area.step) {
     case 'centre':
-      return { strong: `${verb.value} to place the centre of your area,`, type: true, sub: 'Step 1 of 2: centre, then radius' }
+      return { strong: `${verb.value} to place the centre of your area,`, type: true }
     case 'radius':
       return props.phone
-        ? { strong: 'Drag or tap to set the radius,', rest: ' lift to fix it', sub: 'Step 2 of 2' }
-        : { strong: 'Move to set the radius,', rest: ' click to fix it', sub: 'Step 2 of 2. Esc to start again' }
+        ? { strong: 'Drag or tap to set the radius,', rest: ' lift to fix it' }
+        : { strong: 'Move to set the radius,', rest: ' click to fix it' }
     case 'set':
-      return { strong: 'Area set.', rest: ' Drag the edge to adjust', sub: props.phone ? '' : 'Esc to start again' }
+      return { strong: 'Area set.', rest: ' Drag the edge to adjust' }
     default:
       return null
   }

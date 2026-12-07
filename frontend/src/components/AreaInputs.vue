@@ -6,7 +6,6 @@
 import { computed, ref, watch } from 'vue'
 import config from '../config.js'
 import { isAreaPlace } from '../lib/api.js'
-import { estimatePhotos, formatCoords } from '../lib/geo.js'
 import { useAreaStore } from '../stores/area.js'
 import AnalyseAction from './AnalyseAction.vue'
 import ChoiceButtons from './ChoiceButtons.vue'
@@ -35,12 +34,6 @@ const summary = computed(() => (area.centre ? `${centreText.value} · ${area.rad
 const radii = computed(() => [...new Set([...config.radius.presets, area.radius])].sort((a, b) => a - b)
   .map((r) => ({ id: r, label: `${r} m` })))
 const ready = computed(() => area.step === 'set' && !!area.centre)
-/** The estimate for what the chosen layer will load. */
-const note = computed(() => {
-  const { season, time } = area.thermalWindow
-  const thermal = area.needs.thermal ? `, thermal for ${season}, ${time}` : ''
-  return `About ${estimatePhotos(area.radius, config.photosPerKm2)} street photos${thermal}. Ready in about a minute.`
-})
 
 function toggle() {
   expanded.value = !expanded.value
@@ -71,11 +64,10 @@ function change() {
                    @pick="onPick" @focus="area.armField('centre')" @blur="area.disarmField('centre')"
                    @open="emit('menu', $event)" @enter="area.analyse(true)" />
     </div>
-    <p v-if="area.centre" class="coords" data-testid="coords">{{ formatCoords(area.centre) }}</p>
     <p class="field-label">Radius</p>
     <ChoiceButtons label="Radius" :options="radii" :value="area.radius" @choose="area.setRadius" />
     <template #action>
-      <AnalyseAction v-if="area.step !== 'analysed'" label="Analyse this area" :note="note" :ready="ready"
+      <AnalyseAction v-if="area.step !== 'analysed'" label="Analyse this area" :ready="ready"
                      :by-keyboard="area.byKeyboard" @analyse="area.analyse" />
     </template>
   </InputSection>
@@ -84,7 +76,6 @@ function change() {
 <style scoped>
 .field-label { margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-sm); color: var(--text-2); }
 .field-label:first-child { margin-top: 0; }
-.coords { margin: var(--space-1) 0 0; font-size: var(--fs-xs); color: var(--text-muted); }
 .field {
   position: relative; display: flex; align-items: center;
   min-height: var(--touch-phone); padding: 0 var(--space-1) 0 var(--space-3);

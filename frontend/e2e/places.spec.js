@@ -31,8 +31,7 @@ test.describe('desktop', () => {
     await page.mouse.click(p.x, p.y)
     const card = page.locator('[data-panel="place-card"]')
     await expect(card.getByRole('heading')).toBeVisible()
-    await expect(card).toContainText('Not rated yet. Ratings come in the next step.')
-    await expect(card.locator('.photo-line')).toBeVisible()
+    await expect(card).toContainText('Not rated yet.')
     // One photo, never stepped through (Elena, 2026-11-14).
     await expect(card.getByRole('button', { name: /Previous photo|Next photo/ })).toHaveCount(0)
     await expect(card.locator('img').first()).toHaveJSProperty('complete', true)
@@ -58,7 +57,7 @@ test.describe('desktop', () => {
     // Back to area clears the selection.
     await card.getByRole('button', { name: 'Back to area' }).click()
     await expect(page.locator('[data-panel="place-card"]')).toHaveCount(0)
-    await expect(page.getByText('Click a street to see its photos.')).toBeVisible()
+    await expect(page.locator('[data-panel="area-card"]')).toBeVisible()
   })
 
   test('enlarged photo: arrows, Esc, focus stays inside', async ({ page }) => {
@@ -113,11 +112,10 @@ test.describe('desktop', () => {
     await openSegment(page, WITHOUT.properties.id)
     const card = page.locator('[data-panel="place-card"]')
     await expect(card).toContainText('No photo')
-    await expect(card).toContainText('We never guess between photos')
     expect(photos).toHaveLength(0)
     await page.screenshot({ path: 'e2e/screens/places-light-no-photo.png' })
     await card.getByRole('button', { name: 'Go to the nearest street with photos' }).click()
-    await expect(card.locator('.photo-line')).toBeVisible()
+    await expect(card.getByText('Not rated yet.')).toBeVisible()
   })
 
   test('thermal comfort arrives after the photos and becomes the layer', async ({ page }) => {
@@ -177,7 +175,7 @@ test.describe('desktop', () => {
     const place = page.locator('[data-panel="place-card"]')
     const t = THERMAL[WITHOUT.properties.id]
     await expect(place.getByTestId('thermal')).toContainText(`${t} °C feels like`)
-    await expect(place.getByTestId('thermal')).toContainText('not a measurement')
+    await expect(place.getByTestId('thermal')).toContainText('A prediction, not a reason.')
 
     // A hard street: the reason, its place on the 1–5 bar, and a cooler street nearby to go to.
     await place.getByRole('button', { name: 'Back to area' }).click()
@@ -458,7 +456,7 @@ test.describe('phone', () => {
     await expect(page.getByText('street stretches')).toBeVisible()
     await openSegment(page, WITH_3.properties.id)
     const sheet = page.locator('[data-panel="place-card"]')
-    await expect(sheet.locator('.photo-line')).toBeVisible()
+    await expect(sheet.getByText('Not rated yet.')).toBeVisible()
     await mapIdle(page)
     expect(await layoutProblems(page)).toEqual([])
     await page.screenshot({ path: 'e2e/screens/places-phone-sheet.png' })

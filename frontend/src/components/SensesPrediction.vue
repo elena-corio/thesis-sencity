@@ -17,9 +17,6 @@ const props = defineProps({
   place: { type: Object, required: true },
   /** The rating of the photo on the card, if it has one. */
   shown: { type: Object, default: null },
-  photoNumber: { type: Number, default: 1 },
-  /** "along this street" or "in this place" */
-  along: { type: String, default: 'along this street' },
 })
 defineEmits(['retry'])
 const lists = computed(() => [
@@ -32,9 +29,8 @@ const basedOn = computed(() => {
   const notes = []
   if (nPending) notes.push(`${nPending} still being rated`)
   if (nFailed) notes.push(`${nFailed} could not be rated`)
-  return `Based on ${nRated} photo${nRated === 1 ? '' : 's'} ${props.along}${notes.length ? ` (${notes.join(', ')})` : ''}.`
+  return `Based on ${nRated} photo${nRated === 1 ? '' : 's'}${notes.length ? ` (${notes.join(', ')})` : ''}.`
 })
-const showPhotoLine = computed(() => props.place.nPhotos > 1 && props.shown?.status === 'ok')
 const profileStore = useProfileStore()
 const senses = useSensesStore()
 const stale = computed(() => senses.runs.area.stale || senses.runs.routes.stale)
@@ -58,7 +54,7 @@ const note = computed(() => (profileStore.personal ? adjustNote(adjustments.gap)
   <div v-else data-testid="senses-result">
     <div class="scale">
       <div class="scale-head">
-        <span>Senses · comfort from photo, {{ profileStore.personal ? 'personal' : 'general' }}</span>
+        <span>Senses</span>
         <strong><span :class="['state', place.level]">{{ levelWord(place.level) }}</span> · {{ comfortLabel(place) }}</strong>
       </div>
       <div class="track" role="img" :aria-label="`Comfort ${place.comfort} of 5`">
@@ -75,13 +71,12 @@ const note = computed(() => (profileStore.personal ? adjustNote(adjustments.gap)
       <ul v-if="l.rows.length" :class="l.kind">
         <SenseItem v-for="r in l.rows" :key="r.sense" :row="r" :kind="l.kind" />
       </ul>
-      <p v-else class="muted">Nothing named in enough of the photos.</p>
+      <p v-else class="muted">Nothing named.</p>
     </section>
 
     <section class="list">
       <!-- The model's words, as plain text under this line (Elena, 2026-11-15). -->
       <h3>A prediction, not a reason</h3>
-      <p v-if="showPhotoLine" class="muted">Photo {{ photoNumber }}: {{ comfortLabel(shown.result) }}</p>
       <p class="reason">{{ reason }}</p>
       <HowLink section="ratings" />
     </section>

@@ -2,6 +2,15 @@
 
 One entry per decision, newest at the top. **(proposed)** marks a choice Claude made where the brief leaves it open; it stands until Elena confirms or changes it. **(accepted)** means Elena confirmed it.
 
+## 2026-12-07 – Only the small text that is strictly necessary (accepted; the selection proposed)
+**Decision (Elena).** Remove all unnecessary small text, for example "Changes heat and cold", on every page and card; keep only what is strictly necessary. This replaces earlier entries and boards that ask for these lines.
+**Removed (Claude's selection).**
+- *Settings and hints:* the line about the layer, the estimate under Analyse, the coordinates under an address, "Available once this has loaded", "Step n of 2", "Esc to start again", "Tip n of m".
+- *Cards:* "Click a street to see …", the centre and radius on the area card, how many streets have photos, photo dates and directions, "Photo n: …", the long loading notes, "not a measurement", "We never guess between photos", the basis line on a stretch, the note under "Rate this place". The model, cache and seconds line, and the cost in the question above the cap, show only in development.
+- *Profile and onboarding:* the privacy lines under the questions (the consent screen and About say it; About now also says that the weather answers and how you prepare are never sent to the model), "saved on", "Tap a sense", "Standard: 9 to 26 °C", the question under "Overall sensory comfort".
+- *Other pages:* the subtitles of the account menu and About, "No password …", "Your answers stay private".
+**Kept.** "A prediction, not a reason" and general or personal wherever a rating shows; credits; errors; consent and delete texts; scale labels; "Based on n photos" and a route's coverage; "How this works". The printed report (read on its own) and the app test (the survey's exact words) are unchanged.
+
 ## 2026-11-29 – Each element in one list at most (accepted)
 **Context.** Testers saw the same element under "Might bother you" and "Might feel good". The model answers the survey's B2, where an element can be "pleasant", "unpleasant" or "both", and "both" went into both lists; a place with several photos could also put an element in both lists when its photos disagreed.
 **Decision (Elena).** Each element appears in one list at most; one that might both help and bother appears in neither.

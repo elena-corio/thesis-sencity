@@ -1,9 +1,8 @@
 <script setup>
 // Left panel (boards Flow 1c, 2, 4), settings only: the area inputs and Analyse → Layer → Season and time (for Thermal
-// and Overall) → Places → one line on what the layer's colours mean. The legend is never here (Elena, 2026-11-11): it is in
+// and Overall) → Places. The legend is never here (Elena, 2026-11-11): it is in
 // the right card, and on a phone it floats on the map. On a phone this is the Settings tab of the sheet.
 import { computed, ref } from 'vue'
-import { layerNote } from '../lib/legend.js'
 import { PLACE_FILTERS } from '../lib/place.js'
 import { useAreaStore } from '../stores/area.js'
 import AreaInputs from './AreaInputs.vue'
@@ -39,9 +38,6 @@ const placesReady = computed(() => area.step === 'analysed' && area.load === 're
       <ChoiceButtons class="chips" label="Show places" :options="PLACE_FILTERS" :value="area.placeFilter"
                      :disabled="!placesReady" @choose="area.setPlaceFilter" />
     </section>
-    <section>
-      <p class="layer-note" data-testid="layer-note">{{ layerNote(area.layer, area.thermalWindow) }}</p>
-    </section>
   </aside>
 </template>
 
@@ -57,5 +53,4 @@ section + section { border-top: var(--hairline) solid var(--line); margin-top: v
 .area-inputs + section { padding-top: var(--space-1); }
 .places-title { margin-top: var(--space-4); }
 .chips { margin-top: var(--space-3); }
-.layer-note { margin: 0; font-size: var(--fs-sm); line-height: var(--lh); color: var(--text-2); }
 </style>

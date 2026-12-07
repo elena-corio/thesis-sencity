@@ -4,10 +4,7 @@
 // is set unless the hint's "type an address" opened it. A city or district only moves the map; an
 // address or a named place sets the point. While a field has the focus, the next map click fills it.
 import { computed, ref, watch } from 'vue'
-import config from '../config.js'
 import { isAreaPlace } from '../lib/api.js'
-import { formatCoords } from '../lib/geo.js'
-import { formatKm, formatLength } from '../lib/routes.js'
 import { useRoutesStore } from '../stores/routes.js'
 import AnalyseAction from './AnalyseAction.vue'
 import AppIcon from './AppIcon.vue'
@@ -35,12 +32,6 @@ const summary = computed(() => {
   return `${routes.start?.label ?? '…'} → ${routes.end?.label ?? '…'}`
 })
 const showAnalyse = computed(() => !routes.hasResult && routes.load === 'idle')
-const note = computed(() => {
-  if (!routes.previewing) return `Walking routes up to about ${formatKm(config.routes.maxM)}.`
-  if (routes.layer === 'senses') return `${formatLength(routes.aerialDistance)} in a straight line. Ready in a few minutes.`
-  const { season, time } = routes.thermalWindow
-  return `${formatLength(routes.aerialDistance)} in a straight line, thermal for ${season}, ${time}. Ready in a few minutes.`
-})
 
 function toggle() {
   expanded.value = !expanded.value
@@ -69,7 +60,6 @@ function change() {
                    @pick="onPick('start', $event)" @clear="routes.clearPoint('start')" @open="emit('menu', $event)"
                    @focus="routes.armField('start')" @blur="routes.disarmField('start')" />
     </div>
-    <p v-if="routes.start" class="coords" data-testid="coords">{{ formatCoords(routes.start) }}</p>
     <p class="field-label">End</p>
     <div class="field">
       <PlaceSearch :field-id="id('end')" label="End" :placeholder="placeholder"
@@ -77,14 +67,13 @@ function change() {
                    @pick="onPick('end', $event)" @clear="routes.clearPoint('end')" @open="emit('menu', $event)"
                    @focus="routes.armField('end')" @blur="routes.disarmField('end')" @enter="routes.analyse(true)" />
     </div>
-    <p v-if="routes.end" class="coords" data-testid="coords">{{ formatCoords(routes.end) }}</p>
     <div class="under">
       <button type="button" class="btn swap" :disabled="!routes.start && !routes.end" @click="routes.swap()">
         <AppIcon name="swap" /> Swap start and end
       </button>
     </div>
     <template #action>
-      <AnalyseAction v-if="showAnalyse" label="Analyse the routes" :note="note" :ready="routes.previewing"
+      <AnalyseAction v-if="showAnalyse" label="Analyse the routes" :ready="routes.previewing"
                      :by-keyboard="routes.byKeyboard" @analyse="routes.analyse" />
     </template>
   </InputSection>
@@ -93,7 +82,6 @@ function change() {
 <style scoped>
 .field-label { margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-sm); color: var(--text-2); }
 .field-label:first-child { margin-top: 0; }
-.coords { margin: var(--space-1) 0 0; font-size: var(--fs-xs); color: var(--text-muted); }
 .field {
   position: relative; display: flex; align-items: center;
   min-height: var(--touch-phone); padding: 0 var(--space-1) 0 var(--space-3);

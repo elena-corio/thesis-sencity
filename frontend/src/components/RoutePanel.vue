@@ -1,10 +1,9 @@
 <script setup>
 // Routes left panel (boards Routes 1–4; desktop and tablet; on a phone the sheet has the same), settings only: the walk
-// inputs and Analyse, then Layer, season and time, then one line on what the layer's colours mean. The legend is in the
+// inputs and Analyse, then Layer, season and time. The legend is in the
 // route card (Elena, 2026-11-11).
 import { ref } from 'vue'
 import { useRoutesStore } from '../stores/routes.js'
-import { layerNote } from '../lib/legend.js'
 import RouteInputs from './RouteInputs.vue'
 import RouteLayerButtons from './RouteLayerButtons.vue'
 import SeasonTime from './SeasonTime.vue'
@@ -34,9 +33,6 @@ const menuOpen = ref(false)
       <FirstHint v-if="routes.layer !== 'senses'" id="route-season" :phone="phone" class="first-hint season-hint" />
       <SeasonTime v-if="routes.layer !== 'senses'" :store="routes" />
     </section>
-    <section class="note-section">
-      <p class="layer-note" data-testid="layer-note">{{ layerNote(routes.layer, routes.thermalWindow) }}</p>
-    </section>
   </aside>
 </template>
 
@@ -47,8 +43,6 @@ const menuOpen = ref(false)
 /* The suggestions float over the map, not inside the panel. */
 .left.menu-open { overflow: visible; }
 /* Inputs first, then a divider (when there are inputs), then the layer; the legend is last, after a divider. */
-.note-section { margin-top: var(--space-4); padding-top: var(--space-4); border-top: var(--hairline) solid var(--line); }
-.layer-note { margin: 0; font-size: var(--fs-sm); line-height: var(--lh); color: var(--text-2); }
 .colours { margin-top: var(--space-4); padding-top: var(--space-4); border-top: var(--hairline) solid var(--line); }
 .colours:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 </style>

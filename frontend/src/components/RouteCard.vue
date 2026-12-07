@@ -19,7 +19,7 @@ import SensesFoot from './SensesFoot.vue'
 import SensesPanel from './SensesPanel.vue'
 import { useProfileStore } from '../stores/profile.js'
 
-const props = defineProps({ phone: Boolean })
+defineProps({ phone: Boolean })
 const routes = useRoutesStore()
 const senses = useSensesStore()
 const walkStore = useWalkStore()
@@ -29,7 +29,6 @@ const rating = computed(() => senses.routesProgress)
 const ratingShare = computed(() => (rating.value.total ? Math.round((100 * rating.value.done) / rating.value.total) : 0))
 const cancel = () => (senses.routesRating ? senses.stopHere('routes') : routes.cancel())
 const cancelBtn = ref(null)
-const verb = computed(() => (props.phone ? 'Tap' : 'Click'))
 const pct = (x) => `${Math.round(x * 100)}%`
 
 // Keyboard: after Analyse, focus goes to Cancel (as in Area).
@@ -97,10 +96,7 @@ const profileStore = useProfileStore()
     <!-- Loading (board Routes 2): no routes on the map yet. -->
     <template v-if="loading">
       <div class="head">
-        <div>
-          <h2 id="route-title" class="title">Comparing two ways</h2>
-          <p class="meta">Loading the streets between start and end</p>
-        </div>
+        <h2 id="route-title" class="title">Comparing two ways</h2>
         <button type="button" class="icon-btn" aria-label="Cancel" @click="cancel"><AppIcon name="close" /></button>
       </div>
       <ul class="steps">
@@ -130,16 +126,13 @@ const profileStore = useProfileStore()
       </ul>
       <p v-if="routes.load === 'error'" class="note error" role="alert">{{ routes.error }}</p>
       <p v-else-if="senses.routesRating" class="note">
-        {{ routes.layer === 'overall' ? 'The two ways are shown in their overall colours when the rating ends.' : 'The two ways appear when the rating ends.' }} <span v-if="SHOW_COST" data-testid="senses-cost">{{ moneyLine(senses.runs.routes) }} so far.</span>
+        <span v-if="SHOW_COST" data-testid="senses-cost">{{ moneyLine(senses.runs.routes) }} so far.</span>
         <strong class="general">{{ predictionLabel(profileStore.personal) }}</strong>
       </p>
       <p v-else-if="routes.hasResult && routes.info" class="note">
-        The ways on the map are for {{ routes.info.season }}, {{ routes.info.time }} until the new ones are ready.
+        The map still shows {{ routes.info.season }}, {{ routes.info.time }}.
       </p>
-      <p v-else-if="routes.progress.stage === 'thermal'" class="note">
-        Simulating sun, shade and wind along the way. This can take a few minutes.
-      </p>
-      <p v-else class="note">The two ways appear once the streets between start and end are ready. A new route takes a few minutes.</p>
+      <p v-else class="note">This can take a few minutes.</p>
       <div class="buttons">
         <button v-if="routes.load === 'error'" type="button" class="btn btn-primary" @click="routes.find({ resume: true })">Try again</button>
         <button ref="cancelBtn" type="button" class="btn" @click="cancel">
@@ -188,7 +181,7 @@ const profileStore = useProfileStore()
         <button v-if="walk.other" type="button" class="btn" :data-walk="walk.other" @click="walkStore.start(walk.other, $event.detail === 0)">Walk {{ walk.other }}</button>
       </div>
       <p class="foot">
-        {{ coverage }} {{ verb }} a stretch on the map or a section of a bar to see it. Predictions, not reasons.
+        {{ coverage }} Predictions, not reasons.
       </p>
       <div v-if="phone" class="walk">
         <button type="button" class="btn btn-primary" :data-walk="walk.main" @click="walkStore.start(walk.main, $event.detail === 0)">Walk route {{ walk.main }}</button>
@@ -209,7 +202,6 @@ const profileStore = useProfileStore()
 .card { padding: var(--space-5); overflow-y: auto; }
 .title { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
-.meta { margin: var(--space-1) 0 0; font-size: var(--fs-sm); color: var(--text-2); }
 .muted { color: var(--text-2); }
 
 .general { display: block; margin-top: var(--space-2); font-weight: var(--fw-semibold); }

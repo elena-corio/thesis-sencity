@@ -45,8 +45,6 @@ test.describe('desktop', () => {
     await expect(inputs(page)).toContainText('Graben · 200 m')
     await inputs(page).getByRole('radio', { name: '500 m' }).click()
     await expect(inputs(page)).toContainText('Graben · 500 m')
-    // The estimate follows the current values.
-    await expect(inputs(page)).toContainText('About 1460 street photos, thermal for summer, 15:00. Ready in about a minute.')
     await mapIdle(page)
     expect(await layoutProblems(page)).toEqual([])
     await page.screenshot({ path: 'e2e/screens/inputs-dark-area-typed.png' })
@@ -95,11 +93,7 @@ test.describe('desktop', () => {
     await expect(row).toBeVisible()
     await expect(row.locator('.text')).toHaveAttribute('title', /^Mariahilfer Straße · \d+ m$/)
     expect(Object.keys(asked[0]).sort()).toEqual(['lat', 'lon']) // only the point
-    const coords = inputs(page).getByTestId('coords')
-    await expect(coords).toBeHidden()
     await row.click()
-    await expect(coords).toBeVisible()
-    await expect(coords).toHaveText(/^\d+\.\d+° N, \d+\.\d+° E$/)
     await expect(page.getByRole('combobox', { name: 'Centre' })).toHaveValue('Mariahilfer Straße')
   })
 

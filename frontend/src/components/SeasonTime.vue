@@ -31,7 +31,6 @@ const seasons = config.seasons.map((s) => ({ id: s, label: cap(s) }))
   <div class="season-time" data-testid="season-time">
     <div class="head">
       <span :id="labelId" class="label">Season and time</span>
-      <span class="hint">Changes heat and cold</span>
     </div>
     <ChoiceButtons class="seasons" :labelledby="labelId" :options="seasons" :value="season" :disabled="!active"
                    @choose="store.setThermalWindow({ season: $event })" />
@@ -41,7 +40,6 @@ const seasons = config.seasons.map((s) => ({ id: s, label: cap(s) }))
              :disabled="!active" @change="store.setThermalWindow({ time: timeOf(hour) })" />
       <output>{{ timeOf(hour) }}</output>
     </label>
-    <p v-if="!active" class="hint wait">Available once this has loaded.</p>
   </div>
 </template>
 
@@ -49,7 +47,6 @@ const seasons = config.seasons.map((s) => ({ id: s, label: cap(s) }))
 .season-time { margin-top: calc(var(--space-4) + var(--space-1)); }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .label { font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
-.hint { font-size: var(--fs-xs); color: var(--text-2); }
 .seasons { margin-top: var(--space-2); }
 /* No taller than its content, so the space under it matches the space above the block. */
 .time { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); min-height: var(--choice-thin-h); }
@@ -58,6 +55,5 @@ output {
   flex: none; padding: var(--space-1) var(--space-2); border-radius: var(--radius-chip);
   background: var(--btn-selected-bg); font-size: var(--fs-sm); font-variant-numeric: tabular-nums;
 }
-.wait { margin: var(--space-1) 0 0; }
 @media (pointer: coarse), (max-width: 767px) { .time { min-height: var(--touch-phone); } }
 </style>

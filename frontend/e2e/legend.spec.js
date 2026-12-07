@@ -94,7 +94,6 @@ for (const [device, viewport, phone] of [['desktop', { width: 1440, height: 900 
         if (!phone) {
           const card = page.locator('[data-panel="route-card"]')
           await expect(card.getByRole('group', { name: 'Legend' })).toContainText('Thermal comfort °C · summer, 15:00')
-          await expect(page.locator('[data-panel="layers"]').getByTestId('layer-note')).toBeVisible()
           await fitsOnScreen(page, '[data-panel="route-card"]')
         } else {
           await expect(page.locator('[data-panel="legend"]')).toContainText('Thermal · summer, 15:00')

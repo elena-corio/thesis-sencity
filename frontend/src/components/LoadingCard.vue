@@ -36,10 +36,7 @@ const profileStore = useProfileStore()
   <section class="card panel" :class="{ sheet: phone }" data-panel="loading-card" data-scrollable
            aria-labelledby="loading-title">
     <div class="head">
-      <div>
-        <h2 id="loading-title" class="title">Loading this area</h2>
-        <p class="meta">{{ area.analysed?.radius }} m around the point you clicked</p>
-      </div>
+      <h2 id="loading-title" class="title">Loading this area</h2>
       <button type="button" class="icon-btn" aria-label="Cancel loading" @click="cancel">
         <AppIcon name="close" />
       </button>
@@ -90,18 +87,10 @@ const profileStore = useProfileStore()
     <!-- Thermal failed while the photos are still being rated: say so here, with its own Try again. -->
     <p v-else-if="area.thermal === 'error'" class="note error" role="status">{{ area.thermalError }}</p>
     <p v-else-if="senses.areaRating" class="note">
-      Streets light up as they are rated; you can keep exploring. <span v-if="SHOW_COST" data-testid="senses-cost">{{ moneyLine(senses.runs.area) }} so far.</span>
+      <span v-if="SHOW_COST" data-testid="senses-cost">{{ moneyLine(senses.runs.area) }} so far.</span>
       <strong class="general">{{ predictionLabel(profileStore.personal) }}</strong>
     </p>
-    <p v-else-if="area.thermal === 'loading'" class="note">
-      Simulating sun, shade and wind for this area. This can take a few minutes; click a street to see its photos meanwhile.
-    </p>
-    <p v-else-if="area.progress.stage === 'streets'" class="note">
-      Finding the streets, parks and squares in this circle. This can take up to a minute; you can keep exploring.
-    </p>
-    <p v-else class="note">
-      Streets appear in grey as they are found, and take their colour once they have a value. You can keep exploring.
-    </p>
+    <p v-else-if="area.thermal === 'loading'" class="note">This can take a few minutes.</p>
 
     <div class="buttons">
       <button v-if="area.load === 'error'" type="button" class="btn btn-primary" @click="area.retryLoad()">Try again</button>
@@ -119,7 +108,6 @@ const profileStore = useProfileStore()
 .general { display: block; margin-top: var(--space-2); font-weight: var(--fw-semibold); }
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .title { font-size: var(--fs-lg); font-weight: var(--fw-semibold); margin: 0; }
-.meta { margin: var(--space-1) 0 0; font-size: var(--fs-sm); color: var(--text-2); }
 .steps { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-3); }
 .steps li {
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-1) var(--space-3);
