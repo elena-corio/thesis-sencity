@@ -602,6 +602,23 @@ def test_a_photo_that_cannot_be_loaded_is_marked_failed_and_the_run_goes_on(call
     assert len(photo_events(events, "failed")) == 1 and len(photo_events(events, "ok")) == 1
 
 
+def test_an_unexpected_error_fails_that_photo_only_and_the_run_ends_properly(calls, cfg, caplog):
+    """2026-12-07: an unhandled error ended the stream and the page waited for ever ("91 of 122")."""
+    calls.ratings.append(reply(GOOD))
+
+    class Breaks(FakeProvider):
+        def fetch_image(self, photo_id, heading):
+            if photo_id == "100":
+                raise RuntimeError("private detail")
+            return super().fetch_image(photo_id, heading)
+
+    cfg["concurrency"] = 1
+    events, _ = run([("100", HEADING), ("200", HEADING)], cfg, Breaks())
+    assert len(photo_events(events, "failed")) == 1 and len(photo_events(events, "ok")) == 1
+    assert events[-1]["type"] == "done" and events[-1]["failed"] == 1
+    assert "RuntimeError" in caplog.text and "private detail" not in caplog.text + str(events)
+
+
 def test_a_photo_the_app_does_not_show_is_marked_failed(calls, cfg):
     class Refuses(FakeProvider):
         def fetch_image(self, photo_id, heading):

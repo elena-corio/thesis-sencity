@@ -763,6 +763,12 @@ def rate_events(plan: Plan, cfg: dict, provider):
                 failed += 1
                 yield {**base, "status": "failed", "error": e.message, "cost_usd": e.cost, **(image if e.cost else {})}
                 continue
+            except Exception as e:  # anything unexpected (e.g. the database busy): this photo only, never the whole stream
+                log.error("senses: a photo failed unexpectedly: %s", type(e).__name__)  # the type only: no request, no profile
+                failed += 1
+                yield {**base, "status": "failed", "error": "Something went wrong on the server for this photo. Retry to rate it.",
+                       "cost_usd": 0}
+                continue
             if entry is None:
                 continue
             result = _view(export, entry, cached=False, personal=personal)
