@@ -111,7 +111,6 @@ test.describe('first-time tips', () => {
       ['season', 'change with the season and time'], ['places', 'Show only streets, parks or squares']]
     for (const [i, [id, words]] of steps.entries()) {
       const tip = panel.locator(`[data-tip="${id}"]`)
-      await expect(tip).toContainText(`Tip ${i + 1} of 4`)
       await expect(tip).toContainText(words)
       if (id === 'layer') await page.screenshot({ path: 'e2e/screens/tip-layer-dark.png' })
       if (i < 3) {
@@ -140,10 +139,10 @@ test.describe('first-time tips', () => {
   test('Skip tips ends the settings tips; on Senses the season tip waits for its part', async ({ page }) => {
     await openMap(page, 'dark', { layer: 'senses' })
     const panel = page.locator('[data-panel="layers"]')
-    await expect(panel.locator('[data-tip="area"]')).toContainText('Tip 1 of 3') // no Season and time on Senses
+    await expect(panel.locator('[data-tip="area"]')).toBeVisible() // no Season and time on Senses
     await panel.locator('[data-tip="area"]').getByRole('button', { name: 'Next' }).click()
     await panel.locator('[data-tip="layer"]').getByRole('button', { name: 'Next' }).click()
-    await expect(panel.locator('[data-tip="places"]')).toContainText('Tip 3 of 3')
+    await expect(panel.locator('[data-tip="places"]')).toBeVisible()
     await panel.locator('[data-tip="places"]').getByRole('button', { name: 'Got it' }).click()
     await panel.getByRole('radio', { name: 'Thermal' }).click()
     await expect(panel.locator('[data-tip="season"]')).toBeVisible()

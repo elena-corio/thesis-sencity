@@ -25,15 +25,6 @@ export function keyRows(layer) {
   return rows
 }
 
-/** The left panel's line about the layer. */
-export function layerNote(layer, window) {
-  const w = when(window)
-  if (layer === 'senses') return 'Each street stretch is rated from its photo.'
-  if (layer === 'thermal') return `Each street stretch shows its simulated feels-like temperature${w ? ` (${w})` : ''}.`
-  return `Each street stretch shows the worse of thermal comfort${w ? ` (${w})` : ''} and its photo rating. The photo ` +
-    'rating is from when the photo was taken: season and time change only the thermal part.'
-}
-
 /**
  * The area's bar by street length, like a route's (Elena, 2026-11-11): metres per state of the streets (parks and squares
  * have no length, so they are left out), the hard share of that length, and the number of stretches per state.

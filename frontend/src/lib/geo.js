@@ -69,12 +69,6 @@ export function worldMask(centre, radius, n = 64) {
   return { type: 'Polygon', coordinates: [world, circleRing(centre, radius, n).reverse()] }
 }
 
-/** "About N street photos": area × density, rounded to 10, at least 10. */
-export function estimatePhotos(radius, perKm2) {
-  const km2 = (Math.PI * radius * radius) / 1e6
-  return Math.max(10, roundTo(km2 * perKm2, 10))
-}
-
 /** "48.2085° N, 16.3721° E" */
 export const POINT_LABEL = 'Point on map'
 

@@ -45,7 +45,7 @@ for (const theme of ['dark', 'light']) {
         await page.getByRole('button', { name: 'Analyse this area' }).click()
         await expect(page.getByText('street stretches')).toBeVisible()
         await openSegment(page, WITH_3.properties.id)
-        await expect(page.locator('[data-panel="place-card"] .photo-line')).toBeVisible()
+        await expect(page.locator('[data-panel="place-card"] .not-rated')).toBeVisible()
         await mapIdle(page)
         expect(await layoutProblems(page), 'place card').toEqual([])
         await page.screenshot({ path: `e2e/screens/fit/${vp.name}-${theme}-place.png` })

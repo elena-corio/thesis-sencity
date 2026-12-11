@@ -78,8 +78,7 @@ const lists = computed(() => (props.place?.status === 'rated' ? [
       </ul>
       <p v-else class="muted">Nothing named.</p>
     </section>
-    <p class="foot">The photo rating is from when the photo was taken; the thermal part follows the season and time. A
-      prediction, not a reason.</p>
+    <p class="foot">A prediction, not a reason.</p>
   </div>
 </template>
 

@@ -42,7 +42,6 @@ test.describe('Rate this place', () => {
     const rate = page.locator('[data-panel="place-card"]').getByTestId('rate-this-place')
     await rate.getByRole('button', { name: 'Rate 2 of 5' }).click()
     await expect(rate.getByTestId('rate-compare')).toHaveText(/You:\s*2\s*·\s*SenCity:\s*3/)
-    await expect(rate).toContainText('From the photo. Kept on this device; never sent to the model.')
     let list = await mine(page)
     expect(list).toHaveLength(1)
     expect(list[0]).toMatchObject({ rating: { B1: 2 }, from: 'map',
@@ -58,7 +57,7 @@ test.describe('Rate this place', () => {
 
     // What made the difference? The photo's listed elements as chips: one tap +, two taps −, a third clears.
     const why = rate.getByTestId('rate-why')
-    await expect(why).toContainText('What made the difference? (optional)')
+    await expect(why).toContainText('What made the difference?')
     await expect(why.locator('[data-chip]')).toHaveCount(2) // traffic_trams and shade, the list on screen
     const traffic = why.locator('[data-chip="traffic_trams"]')
     await traffic.click()

@@ -66,7 +66,6 @@ test.describe('Overall', () => {
     await expect(card).toContainText('Overall comfort')
     await expect(card).toContainText('Partial (one layer only)')
     await expect(card).toContainText('No data')
-    await expect(page.locator('[data-panel="layers"]')).toContainText('season and time change only the thermal part')
     await page.screenshot({ path: 'e2e/screens/overall-area-dark.png' })
 
     // A street with both parts: the level, the deciding layer in plain words, both rows.

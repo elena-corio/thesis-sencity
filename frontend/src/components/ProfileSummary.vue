@@ -35,8 +35,8 @@ const thanked = computed(() => route.query.tested === '1' && appTest.finished)
 const acc = computed(() => appTest.accuracy)
 const placeWord = (n) => (n === 1 ? 'place' : 'places')
 const appTestLine = computed(() => (appTest.started
-  ? `${appTest.index} of ${appTest.photos.length} done: go on where you stopped.`
-  : "About 10 minutes: the app's estimate for you, then your own rating. Optional, for a master's thesis."))
+  ? `${appTest.index} of ${appTest.photos.length} done.`
+  : 'About 10 minutes, optional.'))
 const lang = config.language
 const survey = computed(() => store.survey)
 const p = computed(() => store.profile)
@@ -44,7 +44,6 @@ const question = (code) => survey.value.questions.find((q) => q.code === code)
 const a11 = computed(() => question('A11'))
 const words = (code) => question(code).scale[lang]
 const kind = (v) => (v <= 2 ? 'bothers' : v >= 4 ? 'good' : 'neither')
-const saved = computed(() => new Date(p.value.saved).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))
 // A question hidden in the layout (config/profile_questions.json) opens the onboarding at its start.
 const edit = (code) => store.begin(Math.max(0, store.steps.indexOf(code)))
 const limits = computed(() => store.limits ?? standardLimits())
@@ -88,7 +87,7 @@ function a11Key(e) {
   <div class="summary" data-panel="profile-summary">
     <section class="main" aria-labelledby="profile-title">
       <h2 id="profile-title" tabindex="-1">This is how you sense the city</h2>
-      <p class="sub">From your answers, on a scale from 1 to 5 · saved on {{ saved }} · <HowLink section="data" /></p>
+      <p class="sub"><HowLink section="data" /></p>
       <ProfileRadar :survey="survey" :answers="p.answers" />
       <section v-if="appTest.finished && (thanked || acc.n)" class="test-accuracy" data-testid="app-test-accuracy"
                aria-labelledby="test-accuracy-title">
@@ -101,7 +100,7 @@ function a11Key(e) {
             <p class="tile"><strong data-testid="app-test-accuracy-gap">{{ acc.gap.toFixed(1) }}</strong><span>points off on average</span></p>
             <p class="tile"><strong data-testid="app-test-accuracy-within">{{ Math.round(acc.within1 * 100) }}%</strong><span>within 1 point</span></p>
           </div>
-          <p class="muted small">From the places you rated in the test that had the app's estimate. A prediction, not a reason.</p>
+          <p class="muted small">A prediction, not a reason.</p>
         </template>
         <p v-else class="muted small">No place had both the app's estimate and your rating.</p>
       </section>
@@ -147,7 +146,6 @@ function a11Key(e) {
           <strong>{{ a11Value }} of 5</strong>
           <button type="button" class="edit" :aria-label="`Edit: ${a11.title[lang]}`" @click="edit('A11')">Edit</button>
         </div>
-        <p class="overall-q">{{ a11.title[lang] }}</p>
         <div class="bar" data-testid="overall-bar">
         <div ref="a11Track" class="track" @pointerdown="a11Down" @pointermove="a11Move" @pointerup="a11Up" @pointercancel="a11Up">
           <button type="button" class="a11-handle" :style="{ left: `${((a11Value - 1) / 4) * 100}%` }" role="slider"
@@ -186,7 +184,7 @@ function a11Key(e) {
             <span>{{ answerText(prep, p.prepare, pq.code) || 'Not answered' }}</span>
           </li>
         </ul>
-        <p v-else class="muted" data-testid="answers-prepare-empty">Optional, four short questions. Never sent to the model.</p>
+        <p v-else class="muted" data-testid="answers-prepare-empty">Not answered.</p>
       </template>
 
       <!-- "Rate 8 places" (Elena, 2026-11-28): the way back in after "Skip for now", gone once the 8 are done. -->
@@ -241,7 +239,6 @@ h3 { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text
 .side .card-head h3 { flex: 1; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text); }
 .side .card-head strong { font-variant-numeric: tabular-nums; }
 .side .card-head .edit { padding-right: 0; }
-.overall-q { font-size: var(--fs-sm); color: var(--text-2); }
 .bar { margin-top: var(--space-5); }
 .track {
   position: relative; height: var(--swatch-h); margin: var(--space-3) var(--space-1) 0; border-radius: var(--radius-pill);

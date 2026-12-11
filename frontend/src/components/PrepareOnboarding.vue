@@ -7,7 +7,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { complete, answered } from '../lib/profile.js'
-import { isAnswered, scoreOf, toggle } from '../lib/prepare.js'
+import { scoreOf, toggle } from '../lib/prepare.js'
 import { rowText, textOf } from '../lib/questions.js'
 import { useProfileStore } from '../stores/profile.js'
 import { useAppTestStore } from '../stores/appTest.js'
@@ -112,14 +112,12 @@ watch(step, () => nextTick(() => card.value?.querySelector('h2')?.focus()))
 
         <footer class="foot">
           <button type="button" class="btn" @click="back">Back</button>
-          <span class="count" aria-live="polite">{{ isAnswered(def, answers, q.code) ? 'Answered' : 'You can leave this out' }}</span>
+          <span class="count" />
           <button type="button" class="btn btn-primary" @click="next">
             {{ last ? (editing ? 'Save changes' : 'Save your profile') : 'Next' }}
           </button>
         </footer>
       </section>
-
-      <p class="note">{{ def.note.en }}</p>
     </div>
   </div>
 </template>
@@ -156,7 +154,6 @@ h2 { font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: 1.3;
 .foot { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
 .count { flex: 1; text-align: center; color: var(--text-2); font-size: var(--fs-sm); }
 .btn:disabled { opacity: var(--inactive-opacity); }
-.note { margin-top: var(--space-4); text-align: center; font-size: var(--fs-sm); color: var(--text-2); }
 .phone { padding: var(--space-4); }
 .phone .body { margin-top: var(--space-3); }
 .phone .card { padding: var(--space-4); }

@@ -1,14 +1,13 @@
 <script setup>
 // The end of a Senses card, for an area and for routes alike: what kind of rating this is, and the status line.
-// Without a profile, the "Not personalised yet" box of board 2c with its shortcut to the onboarding.
+// Without a profile, the shortcut to the onboarding (board 2c).
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { predictionLabel, runStatusLine } from '../lib/senses.js'
+import { SHOW_COST, predictionLabel, runStatusLine } from '../lib/senses.js'
 import { useProfileStore } from '../stores/profile.js'
 import { useSensesStore } from '../stores/senses.js'
 import { useAdjustStore } from '../stores/adjust.js'
 import { adjustNote } from '../lib/adjust.js'
-import AppIcon from './AppIcon.vue'
 
 const props = defineProps({ scope: { type: String, required: true } })
 const senses = useSensesStore()
@@ -19,7 +18,8 @@ const adjustments = useAdjustStore()
 const note = computed(() => (profile.personal ? adjustNote(adjustments.gap) : ''))
 const run = computed(() => senses.runs[props.scope])
 const rated = computed(() => (props.scope === 'area' ? senses.areaProgress : senses.routesProgress).rated)
-const showStatus = computed(() => run.value.model && !['idle', 'rating'].includes(run.value.status))
+// Model, cache and seconds: for development only, as the cost.
+const showStatus = computed(() => SHOW_COST && run.value.model && !['idle', 'rating'].includes(run.value.status))
 
 function create() {
   profile.begin()
@@ -37,8 +37,6 @@ function create() {
     </div>
     <p v-if="showStatus" class="status" data-testid="senses-status">{{ runStatusLine(run, rated) }}</p>
     <div v-if="!profile.personal" class="not-yet" data-testid="not-personalised">
-      <p class="not-yet-title"><AppIcon name="user" /> Not personalised yet</p>
-      <p class="not-yet-text">Ratings for a general visitor.</p>
       <button type="button" class="btn btn-primary" @click="create">Create your profile</button>
     </div>
   </div>
@@ -60,7 +58,4 @@ p { margin: 0; }
   border: var(--hairline) solid var(--line); border-radius: var(--radius-btn); background: var(--btn-selected-bg);
   display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
 }
-.not-yet-title { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--fw-semibold); }
-.not-yet-title :deep(.icon) { color: var(--mixed); }
-.not-yet-text { font-size: var(--fs-sm); color: var(--text-2); }
 </style>

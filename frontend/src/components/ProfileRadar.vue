@@ -74,7 +74,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside, tru
     <p class="legend">
       <span><i class="swatch bothers" aria-hidden="true" />What bothers you</span>
       <span><i class="swatch good" aria-hidden="true" />What feels good</span>
-      <span class="muted hint">Tap a sense to see its elements.</span>
     </p>
 
     <div class="radar">
@@ -155,7 +154,6 @@ ul { padding: 0; list-style: none; }
 .pop.below { transform: translate(-50%, calc(var(--radar-icon-hit) / 2 + var(--space-1))); }
 .detail-both { font-size: var(--fs-sm); color: var(--text-2); margin-bottom: var(--space-2); }
 .pop li { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-1) 0; }
-.hint { flex-basis: 100%; }
 .name-tag {
   position: absolute; z-index: 1; pointer-events: none; white-space: nowrap;
   padding: var(--space-1) var(--space-3); border-radius: var(--radius-chip);

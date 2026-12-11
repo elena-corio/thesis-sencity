@@ -82,7 +82,6 @@ onMounted(() => { if (area.byKeyboard && area.step === 'analysed') titleEl.value
       </button>
     </div>
     <FirstHint v-if="area.step === 'analysed'" id="results" :phone="phone" class="first-hint" />
-    <p v-if="!controls && area.step === 'analysed'" class="meta"><span lang="de">{{ area.centreName }}</span> · {{ area.analysed.radius }} m radius</p>
     <AreaInputs v-if="controls" class="inputs" id-suffix="-card" :get-centre="getCentre" @pan="emit('pick', $event)" />
 
     <template v-if="area.step === 'analysed'">
@@ -106,7 +105,6 @@ onMounted(() => { if (area.byKeyboard && area.step === 'analysed') titleEl.value
         <div v-else-if="!phone" class="thermal-block" aria-label="Legend" role="group">
           <ThermalLegend :values="thermalValues" :window="area.thermalInfo" :extra="[{ label: 'No value', color: 'var(--no-photo)' }]" />
         </div>
-        <p class="muted small">{{ area.counts.withPhotos }} of {{ area.counts.all }} have street photos.</p>
         <p v-if="area.thermalError" class="thermal-error" role="status">{{ area.thermalError }}</p>
         <SensesPanel v-if="sensesView || overallView" scope="area" :layer="overallView ? 'overall' : 'senses'" />
 
@@ -146,10 +144,7 @@ onMounted(() => { if (area.byKeyboard && area.step === 'analysed') titleEl.value
       </template>
 
       <SensesFoot v-if="sensesView || overallView" scope="area" />
-      <p class="foot">
-        {{ props.phone ? 'Tap' : 'Click' }} a street to see {{ area.layer === 'senses' ? 'its rating' : ['thermal', 'overall'].includes(area.mapLayer) ? 'why' : 'its photos' }}.
-        Predictions, not reasons.
-      </p>
+      <p class="foot">Predictions, not reasons.</p>
       <div class="buttons">
         <button v-if="area.canRetryThermal" type="button" class="btn btn-primary" data-testid="thermal-retry" @click="area.retryThermalFailure()">
           Try again
@@ -168,7 +163,6 @@ onMounted(() => { if (area.byKeyboard && area.step === 'analysed') titleEl.value
 .first-hint { margin: var(--space-3) 0; }
 .card { padding: var(--space-5); overflow-y: auto; }
 .title { font-size: var(--fs-lg); font-weight: var(--fw-semibold); margin: 0; }
-.meta { margin: var(--space-1) 0 0; font-size: var(--fs-sm); color: var(--text-2); }
 .summary { margin: var(--space-4) 0 0; }
 /* The inputs, then a divider before the layer and the rest. */
 .inputs { margin-top: var(--space-3); padding-bottom: var(--space-3); border-bottom: var(--hairline) solid var(--line); }

@@ -45,7 +45,7 @@ test.describe('desktop', () => {
     await openMap(page, 'dark')
     await analyseCentre(page)
     await openSegment(page, WITHOUT.properties.id)
-    await expect(page.locator('[data-panel="place-card"]')).toContainText('No street photo here yet')
+    await expect(page.locator('[data-panel="place-card"]')).toContainText('No street photo here')
   })
 
   test('a stretch card on Routes shows its street’s photo', async ({ page }) => {

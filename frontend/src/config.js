@@ -24,10 +24,6 @@ export default {
     dark: 'https://tiles.openfreemap.org/styles/positron', // the same map, in dark colours: see map/base.js
   },
 
-  // "About N street photos" before loading: a cheap estimate, no API calls.
-  // Kept photos per km² from the Stephansplatz 200 m run (234 photos in 0.126 km²).
-  photosPerKm2: 1860,
-
   // Whether a layer needs the billed thermal run. Photos always load; the Thermal layer skips ratings.
   layers: {
     senses: { thermal: false },

@@ -57,7 +57,6 @@ function showTipsAgain() {
         <span class="logo" aria-hidden="true"><AppLogo /></span>
         <div class="titles">
           <h2 id="about-title" tabindex="-1">How SenCity works</h2>
-          <p class="sub">How places in Vienna may feel to your senses, before you go</p>
         </div>
         <button type="button" class="icon-btn close" aria-label="Close" @click="help.closeAbout()"><AppIcon name="close" /></button>
       </header>
@@ -75,7 +74,6 @@ function showTipsAgain() {
             <ul class="swatches" aria-label="Map legend">
               <li v-for="r in legend" :key="r.id"><span class="swatch" :style="{ background: r.color }" aria-hidden="true" />{{ r.label }}</li>
             </ul>
-            <p class="worse">Overall = the worse of thermal comfort and the photo rating</p>
           </div>
           <p>Easy, mixed, hard: how comfortable a place may feel. No photo: nothing to rate yet. Partial: only one layer
             has a value. Senses rates the photos, Thermal the simulated feels-like temperature; Overall takes the worse.</p>
@@ -94,7 +92,8 @@ function showTipsAgain() {
             <p v-if="AUTH_ON">Your profile and your own ratings are saved in your account, in our database in Frankfurt (EU).
               Sign-in is handled by Clerk, Inc. (USA), which stores your email address in the US under the EU–US Data Privacy
               Framework. Download your data or delete your account under Profile. For a personal rating,
-              your answers (with your own words) and the photo go to an AI model in the EU and are not kept. Chats are not saved.</p>
+              your answers (with your own words) and the photo go to an AI model in the EU and are not kept. Your weather answers and
+              how you prepare for new places are never sent to it. Chats are not saved.</p>
             <p v-else>Your profile lives only in this browser: no account, no server. Download, import or delete it under Profile.
               For a personal rating, your answers (with your own words) and the photo go to an AI model in the EU and are
               not kept. Your own ratings, notes and weather answers never leave this device.</p>
@@ -155,7 +154,6 @@ p, h2, h3, ul { margin: 0; }
 .logo :deep(svg) { width: var(--about-logo); height: var(--about-logo); }
 .titles { flex: 1; min-width: 0; }
 h2 { font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
-.sub { color: var(--text-2); font-size: var(--fs-sm); }
 .close { align-self: flex-start; flex: none; }
 .body {
   overflow-y: auto; padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-5);

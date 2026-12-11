@@ -49,7 +49,7 @@ async function agree() {
         <button type="button" class="btn btn-primary big" @click="notice = true">Create your profile</button>
         <button type="button" class="btn big" @click="router.push('/sign-in')">Sign in</button>
       </div>
-      <p class="foot">Predictions, not reasons. Your answers stay private.<br>Part of a master thesis final project.</p>
+      <p class="foot">Predictions, not reasons.<br>Part of a master thesis final project.</p>
     </div>
   </main>
 </template>

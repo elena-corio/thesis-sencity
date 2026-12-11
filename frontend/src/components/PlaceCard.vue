@@ -9,7 +9,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { countShown, photoCredit, photoLink, shownPhotoUrl, showsPhotos } from '../lib/photos.js'
 import { useCardPhotosStore } from '../stores/cardPhotos.js'
-import { formatMonth } from '../lib/geo.js'
 import { easierThermalNearby } from '../lib/nearby.js'
 import { nearestWithPhotos, photoLine, sizeLabel, typeLabel } from '../lib/place.js'
 import { barLabel, barPosition, beyondBar, formatDegrees, isCold, thermalBar, thermalLimits, thermalSide, thermalVerdict, walkMinutes } from '../lib/thermal.js'
@@ -71,7 +70,6 @@ const emptyText = computed(() => {
 // The map shows the direction of the photo on this card (an arc on the selected point); none without a shown photo.
 const photo = computed(() => photos.value[index.value])
 const type = computed(() => (feature.value ? typeLabel(p.value, feature.value.geometry.type) : ''))
-const dates = computed(() => [...new Set(photos.value.map((ph) => formatMonth(ph.date)))].join(', '))
 const STATE_LABEL = { easy: 'Easy', mixed: 'Mixed', hard: 'Hard' }
 const thermalView = computed(() => src.value.layer === 'thermal' && p.value?.utci != null)
 // The thermal limits this card rates with (the standard ones, "Thermal · general"); the nearby street
@@ -96,7 +94,6 @@ const better = computed(() => {
 const betterLabel = computed(() => better.value &&
   `Go to ${better.value.f.properties.name}, ${walkMinutes(better.value.d)} min away, ${formatDegrees(better.value.f.properties.utci)}`)
 const cameFrom = computed(() => (!props.source && area.cameFrom?.id !== area.selectedId ? area.cameFrom : null))
-const alongWord = computed(() => (feature.value?.geometry.type === 'Polygon' ? 'in this place' : 'along this street'))
 
 watch(() => src.value.key, () => {
   index.value = startIndex()
@@ -202,10 +199,7 @@ watch(() => src.value.key, () => { if (src.value.byKeyboard && !props.source) ne
 
     <template v-else-if="thermalView">
       <div class="thermal" data-testid="thermal">
-        <p v-if="!source" class="t-meta">
-          This {{ feature.geometry.type === 'Polygon' ? 'place' : 'street stretch' }},
-          {{ src.info?.season }}, {{ src.info?.time }}
-        </p>
+        <p v-if="!source" class="t-meta">{{ src.info?.season }}, {{ src.info?.time }}</p>
         <p class="temp"><strong>{{ formatDegrees(p.utci) }}</strong> feels like</p>
         <p class="verdict">
           <span class="swatch" :style="{ background: `var(--${p.thermal_state})` }" />
@@ -237,32 +231,18 @@ watch(() => src.value.key, () => { if (src.value.byKeyboard && !props.source) ne
             <AppIcon name="chevronRight" class="nearby-chevron" />
           </button>
         </div>
-        <p class="foot">A simulation of sun, shade and wind, not a measurement. A prediction, not a reason.</p>
+        <p class="foot">A prediction, not a reason.</p>
       </div>
     </template>
 
     <template v-else>
-      <SensesPrediction v-if="sensesPlace" :place="sensesPlace" :shown="shownRating" :photo-number="index + 1" :along="alongWord"
-                        @retry="retryRating" />
+      <SensesPrediction v-if="sensesPlace" :place="sensesPlace" :shown="shownRating" @retry="retryRating" />
       <RateThisPlace v-if="rateOn && sensesPlace" :photo="photo" :result="shownResult" from="map" />
-      <template v-else-if="photo">
-        <div class="thumbs-row">
-          <div class="along">
-            <p>{{ photos.length }} photo{{ photos.length > 1 ? 's' : '' }} {{ alongWord }}</p>
-            <p class="muted">{{ dates }}</p>
-          </div>
-        </div>
-        <p class="photo-line">
-          {{ photoLine(photo) }}
-          <span v-if="photo.contributor" class="flag">Contributor photo</span>
-        </p>
-        <p class="not-rated">Not rated yet. Ratings come in the next step.</p>
-      </template>
+      <p v-else-if="photo" class="not-rated">Not rated yet.</p>
 
       <template v-else-if="p.photos != null && !photos.length">
-        <p class="why">No street photo here yet, so this street will have no Senses or Overall rating.</p>
+        <p class="why">No street photo here, so no Senses or Overall rating.</p>
         <button v-if="src.features" type="button" class="btn btn-primary" @click="goNearest">Go to the nearest street with photos</button>
-        <p class="muted small">We never guess between photos: without one, a street stays unlit in Senses and Overall.</p>
       </template>
     </template>
 
@@ -366,16 +346,7 @@ a.credit:hover { text-decoration: underline; }
   overflow-wrap: anywhere; hyphens: auto;
 }
 .type { margin: var(--space-1) 0 0; color: var(--text-2); font-size: var(--fs-sm); }
-.thumbs-row { display: flex; gap: var(--space-3); align-items: center; margin-top: var(--space-4); }
-.along p { margin: 0; font-size: var(--fs-sm); }
 .muted { color: var(--text-2); }
-.small { font-size: var(--fs-sm); }
-.photo-line { margin: var(--space-3) 0 0; font-size: var(--fs-sm); color: var(--text-2); }
-.flag {
-  display: inline-block; margin-left: var(--space-2); padding: 0 var(--space-2);
-  border: var(--hairline) solid var(--warning); border-radius: var(--radius-chip);
-  color: var(--text); font-size: var(--fs-xs);
-}
 .not-rated {
   margin: var(--space-4) 0 0; padding: var(--space-3) var(--space-4);
   border: var(--hairline) dashed var(--line); border-radius: var(--radius-btn);
