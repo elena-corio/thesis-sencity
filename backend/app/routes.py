@@ -331,11 +331,11 @@ def _worst_stretch_name(route: dict, other: dict, values: dict, by_id: dict, sta
 def verdict(a: dict, b: dict | None, values: dict, by_id: dict, state_of, limits: dict) -> str:
     """One sentence comparing the two ways (brief §3). Plain rules, no AI."""
     if b is None:
-        return "There is only one sensible way here within a quarter more walking."
+        return "There is only one sensible way here with up to 50% more walking."
     extra = b["minutes"] - a["minutes"]
     took = f"B is {extra} minute{'s' if extra != 1 else ''} longer" if extra > 0 else "B takes about the same time"
     if b["kind"] == "second":
-        return f"A is already the easiest way within a quarter more walking. {took}, with no less hard walking."
+        return f"A is already the easiest way with up to 50% more walking. {took}, with no less hard walking."
     if b["hard_share"] < a["hard_share"]:
         worst = _worst_stretch_name(a, b, values, by_id, state_of, limits)
         if worst:
@@ -378,7 +378,7 @@ def find_routes(fc: dict, start: dict, end: dict, values: dict, limits: dict, cf
 
 
 def find_candidates(fc: dict, start: dict, end: dict, limit: int, cfg: dict) -> dict:
-    """The ways a Senses route chooses from: the shortest, then others at most a quarter longer that really differ
+    """The ways a Senses route chooses from: the shortest, then others at most half as long again that really differ
     from those already kept, at most `limit` in all. The browser rates their streets and keeps the easiest as B."""
     r = cfg["routes"]
     lat, lon = middle(start, end)

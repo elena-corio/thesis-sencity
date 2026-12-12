@@ -181,10 +181,10 @@ export function pickWays(ways, stateOf) {
 
 /** One sentence comparing the two ways on Senses (board Routes 3). Plain rules, no AI. */
 export function sensesVerdict([a, b]) {
-  if (!b) return 'There is only one sensible way here within a quarter more walking.'
+  if (!b) return 'There is only one sensible way here with up to 50% more walking.'
   const extra = b.minutes - a.minutes
   const took = extra > 0 ? `B is ${extra} minute${extra === 1 ? '' : 's'} longer` : 'B takes about the same time'
-  if (b.kind === 'second') return `A is already the easiest way within a quarter more walking. ${took}, with no less hard walking.`
+  if (b.kind === 'second') return `A is already the easiest way with up to 50% more walking. ${took}, with no less hard walking.`
   return hardShare(b.stretches) < hardShare(a.stretches) ? `${took} but has less hard walking.` : `${took} but has less mixed walking.`
 }
 

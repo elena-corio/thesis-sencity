@@ -2,6 +2,11 @@
 
 One entry per decision, newest at the top. **(proposed)** marks a choice Claude made where the brief leaves it open; it stands until Elena confirms or changes it. **(accepted)** means Elena confirmed it.
 
+## 2026-12-12 – Route B may be up to 50% longer and must differ more from A (accepted; changes the brief)
+**Context.** Elena asked how much longer the alternative route can be, and to increase both the length and the difference. The brief (§3) fixed B at most 25% longer; a "second shortest" B had to differ from A along at least 10% of its length.
+**Decision (Elena).** B is at most 50% longer than A (`routes.length_ratio` 1.5). A "second shortest" B, or a Senses candidate, differs from A (and from the other candidates) along at least 30% of its length (`routes.min_difference_share` 0.3). The streets are read from a wider ellipse so the longer ways fit in it (`routes.search_ratio` 1.4 → 1.9, Claude's choice: about 1.5 × a usual walk of 1.25 × the straight line). The cards say "with up to 50% more walking".
+**Consequences.** More streets are read, so a new route takes a little longer, and on Senses more candidate ways can mean more photos to rate (more model calls). The thermal corridor is still capped at 8 tiles: when the ways spread too wide, the longest are left out of it and cannot become B on Thermal. Routes cached before this keep their old ways until a new start or end is chosen.
+
 ## 2026-12-07 – An unexpected error on one photo no longer stops the rating (fix)
 **Context.** A rating stopped at "91 of 122" and the page kept waiting. The server's log showed an unhandled exception while the ratings were being sent: the stream broke off with no "error" or "done", so the page never knew. The type of the error is not known yet.
 **Fix (Claude).** Any unexpected error on one photo marks that photo "could not be rated" (with Retry), and the others go on. The log names the type of the error only.

@@ -4,8 +4,8 @@ from shapely.geometry import LineString
 from tool.routing import build_graph, find_b, parts, shares, shortest_path, snap
 from tool.thermal import thermal_state
 
-CFG = {"length_ratio": 1.25, "candidates": 8, "candidate_penalty": 1.4, "easiest_weights": [0.5, 1, 2, 4, 8],
-       "mixed_weight": 0.25, "min_difference_share": 0.1}
+CFG = {"length_ratio": 1.5, "candidates": 8, "candidate_penalty": 1.4, "easiest_weights": [0.5, 1, 2, 4, 8],
+       "mixed_weight": 0.25, "min_difference_share": 0.3}
 LIMITS = {"heat": [26, 32], "cold": [9, -13]}
 
 
@@ -25,7 +25,7 @@ def test_shortest_is_the_straight_way():
     assert [p["segment_id"] for p in parts(path)] == ["low1", "low2"]
 
 
-def test_b_avoids_hard_within_a_quarter_more():
+def test_b_avoids_hard_within_half_more():
     g = build_graph(ladder(), 0)
     a = shortest_path(g, (0.0, 0.0), (300.0, 0.0))
     state = {"low1": "hard", "low2": "mixed"}.get
@@ -35,7 +35,7 @@ def test_b_avoids_hard_within_a_quarter_more():
     assert shares(b, lambda s: state(s, "easy"))["hard"] == 0
 
 
-def test_b_is_never_more_than_a_quarter_longer():
+def test_b_is_never_more_than_half_longer():
     # The way around is 460 m, 53% longer than A: B may not take it, however easy it is.
     lines = [("low", LineString([(0, 0), (300, 0)])), ("up", LineString([(0, 0), (0, 80)])),
              ("high", LineString([(0, 80), (300, 80)])), ("down", LineString([(300, 80), (300, 0)]))]
