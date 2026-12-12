@@ -2,6 +2,11 @@
 
 One entry per decision, newest at the top. **(proposed)** marks a choice Claude made where the brief leaves it open; it stands until Elena confirms or changes it. **(accepted)** means Elena confirmed it.
 
+## 2026-12-12 – The chat's ready-made prompts on the routes view (accepted)
+**Context.** After "a calmer way from A to B", the prompts under the input (Easy for me, Shade, Fewer people, Quiet streets, Places to sit) answered "Choose an area first": they look for places in a loaded area, and the routes view has none. The planner cannot re-plan a route by shade or crowds; it picks the easier of two routes on one layer.
+**Decision (Elena).** On the routes view the prompts are "Compare the routes" and "How to prepare for this route". The area view keeps its own.
+**Consequences.** No model call, as before. A route that prefers shade or avoids crowds would be a new routing method, not part of this.
+
 ## 2026-12-07 – An unexpected error on one photo no longer stops the rating (fix)
 **Context.** A rating stopped at "91 of 122" and the page kept waiting. The server's log showed an unhandled exception while the ratings were being sent: the stream broke off with no "error" or "done", so the page never knew. The type of the error is not known yet.
 **Fix (Claude).** Any unexpected error on one photo marks that photo "could not be rated" (with Retry), and the others go on. The log names the type of the error only.

@@ -3,7 +3,8 @@
 // phone. A typed message goes to POST /api/chat (its text only) and comes back as an intent the app carries out; the
 // ready-made prompts and a removed pill need no model call. Replies are the app's own templates, shown as plain text.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { PRESETS } from '../lib/chat/intent.js'
+import { useRoute } from 'vue-router'
+import { PRESETS, ROUTE_PRESETS } from '../lib/chat/intent.js'
 import { EXAMPLES, INTRO, PLACEHOLDERS, linkParts } from '../lib/chat/templates.js'
 import { useChatStore } from '../stores/chat.js'
 import AppIcon from './AppIcon.vue'
@@ -14,6 +15,9 @@ const text = ref('')
 const input = ref(null)
 const list = ref(null)
 const help = ref(false)
+// The ready-made prompts of the view: places on the area view, the routes on the routes view.
+const route = useRoute()
+const presets = computed(() => (route.params.mode === 'routes' ? ROUTE_PRESETS : PRESETS))
 
 // The rotating example in the input (every 4 s; still with reduced motion).
 const tick = ref(0)
@@ -93,7 +97,7 @@ watch(() => chat.messages.length, () => nextTick(() => { if (list.value) list.va
     </div>
 
     <div class="presets" role="group" aria-label="Ready-made questions">
-      <button v-for="p in PRESETS" :key="p.id" type="button" class="chip" :data-preset="p.id" @click="chat.preset(p)">{{ p.label }}</button>
+      <button v-for="p in presets" :key="p.id" type="button" class="chip" :data-preset="p.id" @click="chat.preset(p)">{{ p.label }}</button>
     </div>
 
     <button type="button" class="link" :aria-expanded="help" aria-controls="chat-help" @click="help = !help">What can I ask?</button>
