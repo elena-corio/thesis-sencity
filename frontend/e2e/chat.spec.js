@@ -154,6 +154,22 @@ test.describe('Ask about places', () => {
     await expect(panel(page).getByTestId('chat-progress')).toHaveCount(0)
   })
 
+  test('on the routes view the ready-made prompts are about the routes, not an area', async ({ page }) => {
+    const sent = await mockChat(page)
+    await mockSearch(page)
+    await mockRoutes(page)
+    await openMap(page, 'light')
+    await page.getByRole('button', { name: 'Ask about places' }).click()
+    await ask(page, 'karlsplatz to stadtpark on thermal')
+    await expect(lastText(page)).toContainText('The two routes on the map: Route A:', { timeout: 20_000 })
+    await expect(panel(page).locator('[data-preset="shade"]')).toHaveCount(0)
+    await panel(page).locator('[data-preset="compare"]').click()
+    await expect(lastText(page)).toContainText('The two routes on the map: Route A:')
+    await panel(page).locator('[data-preset="prepare-route"]').click()
+    await expect(lastText(page)).not.toContainText('Choose an area first')
+    expect(sent).toHaveLength(1) // only the typed message called the model
+  })
+
   test('a route that fails: the chat says so', async ({ page }) => {
     await mockChat(page)
     await mockSearch(page)

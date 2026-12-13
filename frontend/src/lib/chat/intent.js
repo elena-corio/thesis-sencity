@@ -44,6 +44,12 @@ export const PRESETS = [
   { id: 'quiet', label: 'Quiet streets', intent: blank('filter_places', { without: ['traffic_trams'] }) },
   { id: 'sit', label: 'Places to sit', intent: blank('filter_places', { with: ['seats'] }) },
 ]
+// On the routes view (Elena, 2026-12-12): the place prompts look in a loaded area, which that view has not, and the
+// planner cannot re-plan by shade or crowds. So that view offers prompts on the routes on the map instead.
+export const ROUTE_PRESETS = [
+  { id: 'compare', label: 'Compare the routes', intent: blank('plan_route') },
+  { id: 'prepare-route', label: 'How to prepare for this route', intent: blank('prepare_cope', { near: 'this route' }) },
+]
 export const WHY_PRESET = { id: 'why', label: 'Why is this hard?', intent: blank('explain_place', { near: 'this' }) }
 
 const LEVEL_WORDS = { easy: 'easy for you', mixed: 'mixed for you', hard: 'hard for you' }

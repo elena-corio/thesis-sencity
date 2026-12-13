@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { compareSeasons, explainPlace, filterPlaces, levelOn, placeFacts, prepareCope, summariseProfile } from './execute.js'
-import { PRESETS, WHY_PRESET, blank, clean, isThis, pillsOf, withoutPill } from './intent.js'
+import { PRESETS, ROUTE_PRESETS, WHY_PRESET, blank, clean, isThis, pillsOf, withoutPill } from './intent.js'
 import * as T from './templates.js'
 
 const survey = JSON.parse(readFileSync(new URL('../../../../model/app_v9/part_a.json', import.meta.url), 'utf-8'))
@@ -44,6 +44,11 @@ describe('intents', () => {
     expect(PRESETS.find((p) => p.id === 'people').intent.without).toEqual(['crowds'])
     expect(PRESETS.find((p) => p.id === 'quiet').intent.without).toEqual(['traffic_trams'])
     expect(PRESETS.find((p) => p.id === 'sit').intent.with).toEqual(['seats'])
+    // The routes view: prompts on the routes on the map, not on an area it has not loaded.
+    expect(ROUTE_PRESETS.map((p) => p.label)).toEqual(['Compare the routes', 'How to prepare for this route'])
+    expect(ROUTE_PRESETS.map((p) => clean(p.intent).action)).toEqual(['plan_route', 'prepare_cope'])
+    const compare = clean(ROUTE_PRESETS[0].intent)
+    expect([compare.start, compare.end]).toEqual([null, null])
     expect(WHY_PRESET.intent).toMatchObject({ action: 'explain_place', near: 'this' })
   })
 
