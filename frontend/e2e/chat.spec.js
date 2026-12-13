@@ -53,7 +53,13 @@ test.describe('Ask about places', () => {
 
   test('opens with one sentence; a ready-made prompt runs without a model call; pills read back; removing one runs again', async ({ page }) => {
     const sent = await mockChat(page)
-    await openArea(page)
+    await openMap(page, 'dark')
+    await page.getByRole('button', { name: 'Ask about places' }).click()
+    await expect(panel(page).locator('[data-preset]')).toHaveCount(0) // no area yet: no ready-made prompts
+    await panel(page).getByRole('button', { name: 'Close the chat' }).click()
+    await mockArea(page, { thermal: true })
+    await analyseCentre(page)
+    await expect.poll(() => page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s.get('area').thermal)).toBe('ready')
     await page.getByRole('button', { name: 'Ask about places' }).click()
     await expect(panel(page).getByTestId('chat-intro')).toContainText('Ask about places on the map or your profile')
     await expect(panel(page).getByTestId('chat-input')).toHaveAttribute('placeholder', /^e\.g\. /)
@@ -160,6 +166,7 @@ test.describe('Ask about places', () => {
     await mockRoutes(page)
     await openMap(page, 'light')
     await page.getByRole('button', { name: 'Ask about places' }).click()
+    await expect(panel(page).locator('[data-preset]')).toHaveCount(0) // no routes yet: no ready-made prompts
     await ask(page, 'karlsplatz to stadtpark on thermal')
     await expect(lastText(page)).toContainText('The two routes on the map: Route A:', { timeout: 20_000 })
     await expect(panel(page).locator('[data-preset="shade"]')).toHaveCount(0)

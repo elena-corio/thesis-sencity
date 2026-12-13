@@ -6,7 +6,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { PRESETS, ROUTE_PRESETS } from '../lib/chat/intent.js'
 import { EXAMPLES, INTRO, PLACEHOLDERS, linkParts } from '../lib/chat/templates.js'
+import { useAreaStore } from '../stores/area.js'
 import { useChatStore } from '../stores/chat.js'
+import { useRoutesStore } from '../stores/routes.js'
 import AppIcon from './AppIcon.vue'
 
 defineProps({ phone: Boolean })
@@ -15,9 +17,15 @@ const text = ref('')
 const input = ref(null)
 const list = ref(null)
 const help = ref(false)
-// The ready-made prompts of the view: places on the area view, the routes on the routes view.
+// The ready-made prompts of the view: places on the area view, the routes on the routes view. Each set shows only once
+// there is something for it to work on: a loaded area, or routes on the map (Elena, 2026-12-13).
 const route = useRoute()
-const presets = computed(() => (route.params.mode === 'routes' ? ROUTE_PRESETS : PRESETS))
+const area = useAreaStore()
+const routes = useRoutesStore()
+const presets = computed(() => {
+  if (route.params.mode === 'routes') return routes.hasResult ? ROUTE_PRESETS : []
+  return area.step === 'analysed' && area.load === 'ready' && area.segments ? PRESETS : []
+})
 
 // The rotating example in the input (every 4 s; still with reduced motion).
 const tick = ref(0)
@@ -96,7 +104,7 @@ watch(() => chat.messages.length, () => nextTick(() => { if (list.value) list.va
       </span>
     </div>
 
-    <div class="presets" role="group" aria-label="Ready-made questions">
+    <div v-if="presets.length" class="presets" role="group" aria-label="Ready-made questions">
       <button v-for="p in presets" :key="p.id" type="button" class="chip" :data-preset="p.id" @click="chat.preset(p)">{{ p.label }}</button>
     </div>
 

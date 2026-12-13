@@ -10,6 +10,7 @@ One entry per decision, newest at the top. **(proposed)** marks a choice Claude 
 ## 2026-12-12 – The chat's ready-made prompts on the routes view (accepted)
 **Context.** After "a calmer way from A to B", the prompts under the input (Easy for me, Shade, Fewer people, Quiet streets, Places to sit) answered "Choose an area first": they look for places in a loaded area, and the routes view has none. The planner cannot re-plan a route by shade or crowds; it picks the easier of two routes on one layer.
 **Decision (Elena).** On the routes view the prompts are "Compare the routes" and "How to prepare for this route". The area view keeps its own.
+**And (Elena, 2026-12-13).** Each set shows only once it has something to work on: the area's prompts once an area is loaded, the routes' once there are routes on the map. Before that the chat shows none.
 **Consequences.** No model call, as before. A route that prefers shade or avoids crowds would be a new routing method, not part of this.
 
 ## 2026-12-07 – An unexpected error on one photo no longer stops the rating (fix)
